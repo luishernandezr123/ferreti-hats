@@ -7,6 +7,7 @@
 
 {{ 'quantity-popover.css' | asset_url | stylesheet_tag }}
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'ferreti-cart.css' | asset_url | stylesheet_tag }}
 
 <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
@@ -21,7 +22,7 @@
   <div id="CartDrawer" class="cart-drawer">
     <div id="CartDrawer-Overlay" class="cart-drawer__overlay"></div>
     <div
-      class="drawer__inner gradient color-{{ settings.cart_color_scheme }}"
+      class="drawer__inner gradient color-scheme-4"
       role="dialog"
       aria-modal="true"
       aria-label="{{ 'sections.cart.title' | t }}"
@@ -62,7 +63,7 @@
         </div>
       {%- endif -%}
       <div class="drawer__header">
-        <h2 class="drawer__heading">{{ 'sections.cart.title' | t }}</h2>
+        <h2 class="drawer__heading">CARRITO DE COMPRA</h2>
         <button
           class="drawer__close"
           type="button"
@@ -74,6 +75,56 @@
           </span>
         </button>
       </div>
+
+      {%- assign shipping_goal_amount = settings.cart_free_shipping_threshold | default: 230 -%}
+      {%- if shipping_goal_amount > 10000 -%}
+        {%- assign shipping_threshold = shipping_goal_amount -%}
+      {%- else -%}
+        {%- assign shipping_threshold = shipping_goal_amount | times: 100 -%}
+      {%- endif -%}
+      {%- assign cart_total = cart.total_price -%}
+      {%- if settings.cart_free_shipping_enabled and shipping_threshold > 0 -%}
+        {%- assign progress = 100 -%}
+        {%- if cart_total < shipping_threshold -%}
+          {%- assign diff = shipping_threshold | minus: cart_total -%}
+          {%- assign raw_progress = cart_total | times: 1.0 | divided_by: shipping_threshold | times: 100.0 -%}
+          {%- assign progress = raw_progress | floor -%}
+        {%- endif -%}
+        {%- if progress < 2 and cart.total_price > 0 -%}{%- assign progress = 2 -%}{%- endif -%}
+        {%- if progress > 100 -%}{%- assign progress = 100 -%}{%- endif -%}
+      <div class="free-shipping-goal" data-progress="{{ progress }}" style="--ferreti-shipping-progress: {{ progress }}%; padding: 1rem 2rem; border-bottom: 1px solid #333;">
+        {%- if cart_total < shipping_threshold -%}
+          <p style="text-align: center; margin-bottom: 0.5rem; font-size: 1.2rem; color: white;">Te faltan <strong>{{ diff | money }}</strong> para tener <strong>ENVIO GRATIS!</strong></p>
+        {%- else -%}
+          <p style="text-align: center; margin-bottom: 0.5rem; font-size: 1.2rem; color: #00ff00;">Tienes <strong>ENVIO GRATIS!</strong></p>
+        {%- endif -%}
+        <style>
+          .ferreti-drawer-bar-fill {
+            background: red !important;
+            position: relative;
+            overflow: hidden;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+          }
+          .ferreti-drawer-bar-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            animation: ferreti-shimmer-drawer 2s infinite;
+            transform: translateX(-100%);
+          }
+          @keyframes ferreti-shimmer-drawer {
+            100% { transform: translateX(100%); }
+          }
+        </style>
+        <div class="ferreti-drawer-bar-track" style="display:block;width:100%;height:12px;background:#333;border-radius:6px;border:1px solid #555;overflow:hidden;margin-top:1rem">
+          <div class="ferreti-drawer-bar-fill" style="display:block;height:100%;width:{{ progress }}% !important;background:#ff0000 !important;border-radius:6px 0 0 6px"></div>
+        </div>
+      </div>
+      {%- endif -%}
       <cart-drawer-items
         {% if cart == empty %}
           class=" is-empty"
@@ -155,7 +206,7 @@
                           </a>
 
                           {%- if item.original_price != item.final_price -%}
-                            <div class="cart-item__discounted-prices">
+                            <div class="cart-item__line-price cart-item__discounted-prices">
                               <span class="visually-hidden">
                                 {{ 'products.product.price.regular_price' | t }}
                               </span>
@@ -170,7 +221,7 @@
                               </strong>
                             </div>
                           {%- else -%}
-                            <div class="product-option">
+                            <div class="cart-item__line-price product-option">
                               {{ item.original_price | money }}
                             </div>
                           {%- endif -%}
@@ -231,6 +282,13 @@
                               </li>
                             {%- endfor -%}
                           </ul>
+                          <div class="cart-item__actions" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <cart-remove-button id="CartDrawer-Remove-{{ item.index | plus: 1 }}" data-index="{{ item.index | plus: 1 }}">
+                              <a href="{{ item.url_to_remove }}" aria-label="Eliminar" style="color: currentColor; display: flex; align-items: center;">
+                                <svg width="16" height="16" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 11V11m4 6V11"/></svg>
+                              </a>
+                            </cart-remove-button>
+                          </div>
                         </td>
 
                         <td class="cart-item__totals right" role="cell" headers="CartDrawer-ColumnTotal">
@@ -247,7 +305,7 @@
                                 <span class="visually-hidden">
                                   {{ 'products.product.price.sale_price' | t }}
                                 </span>
-                                <span class="price price--end">
+                                <span class="price price--end" style="color: #ff4d4d; font-weight: bold;">
                                   {{ item.final_line_price | money }}
                                 </span>
                               </div>
@@ -465,6 +523,7 @@
                   </tbody>
                 </table>
               </div>
+              {%- render 'ferreti-cart-recommendations', cart: cart -%}
             {%- endif -%}
             <p id="CartDrawer-LiveRegionText" class="visually-hidden" role="status"></p>
             <p id="CartDrawer-LineItemStatus" class="visually-hidden" aria-hidden="true" role="status">
@@ -498,7 +557,57 @@
         <!-- Start blocks -->
         <!-- Subtotals -->
 
+        {%- liquid
+          assign ferreti_hat_count = 0
+          assign ferreti_hat_subtotal = 0
+
+          for item in cart.items
+            assign ferreti_is_hat = false
+            assign ferreti_title = item.product.title | downcase
+            assign ferreti_type = item.product.type | downcase
+
+            if ferreti_title contains 'gorra' or ferreti_title contains 'hat' or ferreti_title contains 'cap' or ferreti_type contains 'gorra' or ferreti_type contains 'hat' or ferreti_type contains 'cap'
+              assign ferreti_is_hat = true
+            endif
+
+            for collection in item.product.collections
+              assign ferreti_collection_handle = collection.handle | downcase
+              if ferreti_collection_handle contains 'gorra' or ferreti_collection_handle contains 'belica' or ferreti_collection_handle contains 'calavera' or ferreti_collection_handle contains 'gallo' or ferreti_collection_handle contains 'caballo' or ferreti_collection_handle contains 'religiosa'
+                assign ferreti_is_hat = true
+              endif
+            endfor
+
+            if ferreti_is_hat
+              assign ferreti_hat_count = ferreti_hat_count | plus: item.quantity
+              assign ferreti_hat_subtotal = ferreti_hat_subtotal | plus: item.final_line_price
+            endif
+          endfor
+
+          assign ferreti_discount_percent = 0
+          if ferreti_hat_count >= 5
+            assign ferreti_discount_percent = 30
+          elsif ferreti_hat_count >= 4
+            assign ferreti_discount_percent = 20
+          elsif ferreti_hat_count >= 3
+            assign ferreti_discount_percent = 15
+          elsif ferreti_hat_count >= 2
+            assign ferreti_discount_percent = 10
+          endif
+
+          assign ferreti_predicted_discount = ferreti_hat_subtotal | times: ferreti_discount_percent | divided_by: 100
+          assign ferreti_predicted_total = cart.total_price | minus: ferreti_predicted_discount
+          assign ferreti_original_total = cart.total_price
+
+          if cart.total_discount > 0 and cart.original_total_price > cart.total_price
+            assign ferreti_predicted_discount = cart.total_discount
+            assign ferreti_predicted_total = cart.total_price
+            assign ferreti_original_total = cart.original_total_price
+          endif
+        -%}
+
         <div class="cart-drawer__footer" {{ block.shopify_attributes }}>
+          {%- render 'ferreti-cart-volume-discount', cart: cart -%}
+
           <div>
             {%- if cart.cart_level_discount_applications.size > 0 -%}
               <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
@@ -514,8 +623,15 @@
           </div>
 
           <div class="totals" role="status">
-            <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
-            <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+            <h2 class="totals__total">Subtotal:</h2>
+            <div class="totals__total-value">
+              {%- if ferreti_predicted_discount > 0 -%}
+                <s>{{ ferreti_original_total | money_with_currency }}</s>
+                <strong>{{ ferreti_predicted_total | money_with_currency }}</strong>
+              {%- else -%}
+                <strong>{{ cart.total_price | money_with_currency }}</strong>
+              {%- endif -%}
+            </div>
           </div>
 
           <small class="tax-note caption-large rte">
@@ -562,17 +678,21 @@
         <!-- CTAs -->
 
         <div class="cart__ctas" {{ block.shopify_attributes }}>
+          <a href="{{ routes.cart_url }}" class="button ferreti-drawer-btn cart__view-button">
+            VER CARRITO
+          </a>
+
           <button
             type="submit"
             id="CartDrawer-Checkout"
-            class="cart__checkout-button button"
+            class="button ferreti-checkout-btn-drawer ferreti-drawer-btn"
             name="checkout"
             form="CartDrawer-Form"
             {% if cart == empty %}
               disabled
             {% endif %}
           >
-            {{ 'sections.cart.checkout' | t }}
+            FINALIZAR COMPRA
           </button>
         </div>
       </div>

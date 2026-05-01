@@ -1,0 +1,89 @@
+/* ===== FERRETI RELATED + RECENTLY VIEWED (Layout only) ===== */
+
+product-recommendations {
+  display: block !important;
+}
+
+.related-products {
+  padding-top: 4rem;
+  padding-bottom: 6rem;
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+.ferreti-related-container {
+  width: min(1320px, calc(100vw - 1.2rem)) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.related-products__heading {
+  text-align: center !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  margin: 0 0 1.2rem !important;
+  text-transform: uppercase !important;
+  color: #fff !important;
+  font-size: 2.2rem !important;
+}
+
+.related-products .product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 0.7rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+}
+
+@media screen and (max-width: 989px) {
+  .related-products .product-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.7rem !important;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .ferreti-related-container {
+    width: calc(100vw - 0.8rem) !important;
+  }
+
+  .related-products .product-grid {
+    gap: 0.5rem !important;
+  }
+}
+
+.related-products .product-grid .grid__item {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* ===== RECENTLY VIEWED ===== */
+#recently-viewed-section {
+  background: #000 !important;
+  padding-top: 4rem;
+  padding-bottom: 6rem;
+}
+
+#recently-viewed-section .product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 2rem !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+@media screen and (max-width: 989px) {
+  #recently-viewed-section .product-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+#recently-viewed-section .grid__item {
+  width: 100% !important;
+  max-width: 100% !important;
+}

@@ -1,0 +1,138 @@
+{{ 'section-ferreti-home.css' | asset_url | stylesheet_tag }}
+
+<section class="ferreti-home-section ferreti-home-pad color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width">
+    <div class="ferreti-shell">
+      {%- if section.settings.kicker != blank -%}
+        <p class="ferreti-kicker">{{ section.settings.kicker | escape }}</p>
+      {%- endif -%}
+
+      <h2 class="ferreti-subtitle ferreti-title">{{ section.settings.heading }}</h2>
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="ferreti-copy">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+
+      <div class="ferreti-social-grid" style="margin-top: 1.8rem;">
+        {%- for block in section.blocks -%}
+          <article class="ferreti-proof-card" {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank -%}
+              <div class="media">
+                {{
+                  block.settings.image
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'lazy',
+                    sizes: '(min-width: 1200px) 22vw, (min-width: 750px) 45vw, 90vw',
+                    widths: '360, 540, 720, 900'
+                }}
+              </div>
+            {%- else -%}
+              <div class="ferreti-proof-media-empty">Add customer screenshot</div>
+            {%- endif -%}
+
+            <div class="ferreti-proof-body">
+              {%- if block.settings.source != blank -%}
+                <p class="ferreti-proof-source">{{ block.settings.source | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.quote != blank -%}
+                <p class="ferreti-proof-quote">"{{ block.settings.quote | escape }}"</p>
+              {%- endif -%}
+              {%- if block.settings.author != blank -%}
+                <p class="ferreti-proof-author">{{ block.settings.author | escape }}</p>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Ferreti Social Proof Wall",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Trust avalanche"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Real buyers. Real photos. Real comments."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Use screenshots from WhatsApp, Instagram DMs, and customer selfies to prove your promise fast."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "proof",
+      "name": "Proof card",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "source",
+          "label": "Source",
+          "default": "Instagram DM"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Compa, this cap is fire and it got here in one day."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "Luis M. - Houston"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ferreti Social Proof Wall",
+      "blocks": [
+        {
+          "type": "proof"
+        },
+        {
+          "type": "proof"
+        },
+        {
+          "type": "proof"
+        },
+        {
+          "type": "proof"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

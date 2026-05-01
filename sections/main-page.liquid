@@ -1,5 +1,525 @@
 {{ 'section-main-page.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign ferreti_page_title = page.title | downcase
+  assign ferreti_page_handle = page.handle | downcase
+  assign is_ferreti_wholesale_page = false
+  if ferreti_page_handle contains 'mayoreo' or ferreti_page_handle contains 'wholesale' or ferreti_page_title contains 'mayoreo' or ferreti_page_title contains 'wholesale'
+    assign is_ferreti_wholesale_page = true
+  endif
+-%}
+
+{%- if is_ferreti_wholesale_page -%}
+  <style>
+    .ferreti-wholesale {
+      --fw-red: #f00000;
+      --fw-ink: #ffffff;
+      --fw-muted: rgba(255, 255, 255, 0.72);
+      --fw-line: rgba(255, 255, 255, 0.14);
+      --fw-panel: rgba(255, 255, 255, 0.065);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(240, 0, 0, 0.24), transparent 28rem),
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.12), transparent 22rem),
+        linear-gradient(135deg, #050505 0%, #101010 45%, #020202 100%);
+      color: var(--fw-ink);
+      margin-top: 0;
+      overflow: hidden;
+    }
+
+    .ferreti-wholesale * {
+      box-sizing: border-box;
+    }
+
+    .ferreti-wholesale__wrap {
+      width: min(118rem, calc(100% - 3.2rem));
+      margin: 0 auto;
+    }
+
+    .ferreti-wholesale__hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(32rem, 0.92fr);
+      gap: 4rem;
+      align-items: center;
+      min-height: 58rem;
+      padding: 7rem 0 5rem;
+    }
+
+    .ferreti-wholesale__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      color: #fff;
+      border: 1px solid var(--fw-line);
+      border-radius: 999px;
+      padding: 0.8rem 1.3rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .ferreti-wholesale__title {
+      margin: 2rem 0 1.6rem;
+      max-width: 76rem;
+      color: #fff;
+      font-size: clamp(4rem, 7vw, 9.2rem);
+      line-height: 0.88;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .ferreti-wholesale__title span {
+      color: var(--fw-red);
+      text-shadow: 0 0 3rem rgba(240, 0, 0, 0.42);
+    }
+
+    .ferreti-wholesale__copy {
+      max-width: 68rem;
+      margin: 0;
+      color: var(--fw-muted);
+      font-size: clamp(1.55rem, 1.5vw, 1.9rem);
+      line-height: 1.7;
+    }
+
+    .ferreti-wholesale__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin-top: 3rem;
+    }
+
+    .ferreti-wholesale__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 5.2rem;
+      border: 1px solid #fff;
+      border-radius: 999px;
+      padding: 0 2.4rem;
+      color: #fff;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 1.25rem;
+      font-weight: 900;
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .ferreti-wholesale__btn:hover {
+      transform: translateY(-0.3rem);
+    }
+
+    .ferreti-wholesale__btn--primary {
+      background: var(--fw-red);
+      border-color: var(--fw-red);
+      box-shadow: 0 1.6rem 4rem rgba(240, 0, 0, 0.28);
+    }
+
+    .ferreti-wholesale__btn--ghost {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .ferreti-wholesale__visual {
+      position: relative;
+      min-height: 44rem;
+      border: 1px solid var(--fw-line);
+      border-radius: 2.6rem;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02)),
+        radial-gradient(circle at 50% 24%, rgba(240, 0, 0, 0.2), transparent 20rem);
+      overflow: hidden;
+      box-shadow: 0 2rem 7rem rgba(0, 0, 0, 0.55);
+    }
+
+    .ferreti-wholesale__cap {
+      position: absolute;
+      inset: 7rem 2.4rem auto;
+      height: 23rem;
+      border-radius: 50% 50% 1.2rem 1.2rem;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.18), transparent 10rem),
+        linear-gradient(135deg, #1b1b1b, #050505 70%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transform: perspective(70rem) rotateX(14deg);
+    }
+
+    .ferreti-wholesale__cap::before {
+      content: "FERRETI";
+      position: absolute;
+      inset: 8rem 0 auto;
+      color: rgba(255, 255, 255, 0.96);
+      text-align: center;
+      font-size: clamp(3.4rem, 4vw, 5.6rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+    }
+
+    .ferreti-wholesale__cap::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5.8rem;
+      width: 68%;
+      height: 8rem;
+      transform: translateX(-50%);
+      border-radius: 0 0 50% 50%;
+      background: linear-gradient(180deg, #0b0b0b, #000);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ferreti-wholesale__stat-card {
+      position: absolute;
+      left: 2.2rem;
+      right: 2.2rem;
+      bottom: 2.2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .ferreti-wholesale__stat {
+      border: 1px solid var(--fw-line);
+      border-radius: 1.5rem;
+      padding: 1.6rem 1.2rem;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(12px);
+    }
+
+    .ferreti-wholesale__stat strong {
+      display: block;
+      color: var(--fw-red);
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .ferreti-wholesale__stat span {
+      display: block;
+      margin-top: 0.7rem;
+      color: var(--fw-muted);
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .ferreti-wholesale__section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--fw-line);
+    }
+
+    .ferreti-wholesale__section-title {
+      margin: 0 0 2.4rem;
+      color: #fff;
+      font-size: clamp(2.8rem, 4vw, 5.8rem);
+      line-height: 0.95;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .ferreti-wholesale__grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.4rem;
+    }
+
+    .ferreti-wholesale__card {
+      min-height: 17rem;
+      border: 1px solid var(--fw-line);
+      border-radius: 2rem;
+      padding: 2rem;
+      background: var(--fw-panel);
+    }
+
+    .ferreti-wholesale__card b {
+      display: block;
+      color: #fff;
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .ferreti-wholesale__card p,
+    .ferreti-wholesale__step p,
+    .ferreti-wholesale__contact p {
+      margin: 0;
+      color: var(--fw-muted);
+      line-height: 1.6;
+      font-size: 1.42rem;
+    }
+
+    .ferreti-wholesale__steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.4rem;
+    }
+
+    .ferreti-wholesale__step {
+      border: 1px solid var(--fw-line);
+      border-radius: 2rem;
+      padding: 2.2rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+    }
+
+    .ferreti-wholesale__step-number {
+      display: inline-grid;
+      place-items: center;
+      width: 4.4rem;
+      height: 4.4rem;
+      margin-bottom: 1.6rem;
+      border-radius: 50%;
+      background: var(--fw-red);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .ferreti-wholesale__step h3,
+    .ferreti-wholesale__contact h3 {
+      margin: 0 0 0.9rem;
+      color: #fff;
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    .ferreti-wholesale__contact {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(34rem, 1.15fr);
+      gap: 2rem;
+      align-items: stretch;
+      margin-bottom: 6rem;
+      border: 1px solid rgba(240, 0, 0, 0.38);
+      border-radius: 2.6rem;
+      padding: 2rem;
+      background:
+        radial-gradient(circle at 82% 8%, rgba(240, 0, 0, 0.2), transparent 24rem),
+        rgba(255, 255, 255, 0.055);
+    }
+
+    .ferreti-wholesale__contact-intro {
+      padding: 2rem;
+    }
+
+    .ferreti-wholesale__contact-list {
+      display: grid;
+      gap: 1.2rem;
+    }
+
+    .ferreti-wholesale__phone-card {
+      border: 1px solid var(--fw-line);
+      border-radius: 1.8rem;
+      padding: 1.6rem;
+      background: rgba(0, 0, 0, 0.44);
+    }
+
+    .ferreti-wholesale__phone-card strong {
+      display: block;
+      color: #fff;
+      font-size: 2.2rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.2rem;
+    }
+
+    .ferreti-wholesale__phone-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .ferreti-wholesale__mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 4.2rem;
+      border-radius: 999px;
+      padding: 0 1.45rem;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .ferreti-wholesale__mini-btn:hover {
+      transform: translateY(-0.2rem);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .ferreti-wholesale__mini-btn--red {
+      background: var(--fw-red);
+      border-color: var(--fw-red);
+    }
+
+    @media screen and (max-width: 989px) {
+      .ferreti-wholesale__hero,
+      .ferreti-wholesale__contact {
+        grid-template-columns: 1fr;
+      }
+
+      .ferreti-wholesale__grid,
+      .ferreti-wholesale__steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media screen and (max-width: 640px) {
+      .ferreti-wholesale__wrap {
+        width: min(100% - 2.4rem, 56rem);
+      }
+
+      .ferreti-wholesale__hero {
+        min-height: 0;
+        padding: 4rem 0 3rem;
+        gap: 2.4rem;
+      }
+
+      .ferreti-wholesale__title {
+        font-size: clamp(3.7rem, 14vw, 6.4rem);
+      }
+
+      .ferreti-wholesale__actions,
+      .ferreti-wholesale__phone-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .ferreti-wholesale__visual {
+        min-height: 35rem;
+      }
+
+      .ferreti-wholesale__cap {
+        inset: 5.5rem 1.6rem auto;
+        height: 18rem;
+      }
+
+      .ferreti-wholesale__stat-card {
+        grid-template-columns: 1fr;
+      }
+
+      .ferreti-wholesale__grid,
+      .ferreti-wholesale__steps {
+        grid-template-columns: 1fr;
+      }
+
+      .ferreti-wholesale__contact {
+        padding: 1.2rem;
+      }
+    }
+  </style>
+
+  <section class="ferreti-wholesale">
+    <div class="ferreti-wholesale__wrap">
+      <div class="ferreti-wholesale__hero">
+        <div>
+          <span class="ferreti-wholesale__eyebrow">Mayoreo oficial Ferreti Hats</span>
+          <h1 class="ferreti-wholesale__title">Vende una marca que se <span>mueve</span></h1>
+          <p class="ferreti-wholesale__copy">
+            Convierte tu tienda, barberia, boutique o negocio online en punto de venta Ferreti Hats.
+            Gorras premium, disenos exclusivos y una marca con presencia para ayudarte a vender con margen.
+          </p>
+          <div class="ferreti-wholesale__actions">
+            <a class="ferreti-wholesale__btn ferreti-wholesale__btn--primary" href="https://wa.me/15623616352?text=Hola%20Ferreti%20Hats%2C%20quiero%20informacion%20de%20mayoreo" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+            <a class="ferreti-wholesale__btn ferreti-wholesale__btn--ghost" href="tel:+15623616352">Llamar ahora</a>
+          </div>
+        </div>
+
+        <div class="ferreti-wholesale__visual" aria-hidden="true">
+          <div class="ferreti-wholesale__cap"></div>
+          <div class="ferreti-wholesale__stat-card">
+            <div class="ferreti-wholesale__stat">
+              <strong>100%</strong>
+              <span>Potencial de margen</span>
+            </div>
+            <div class="ferreti-wholesale__stat">
+              <strong>24h</strong>
+              <span>Respuesta rapida</span>
+            </div>
+            <div class="ferreti-wholesale__stat">
+              <strong>CA</strong>
+              <span>Paramount, California</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ferreti-wholesale__section">
+        <h2 class="ferreti-wholesale__section-title">Por que vender Ferreti</h2>
+        <div class="ferreti-wholesale__grid">
+          <div class="ferreti-wholesale__card">
+            <b>Producto con presencia</b>
+            <p>Disenos llamativos, estilo urbano y detalles que hacen que la gorra no pase desapercibida.</p>
+          </div>
+          <div class="ferreti-wholesale__card">
+            <b>Marca premium</b>
+            <p>Una propuesta visual fuerte para negocios que quieren vender algo distinto a lo comun.</p>
+          </div>
+          <div class="ferreti-wholesale__card">
+            <b>Margen atractivo</b>
+            <p>Ideal para tiendas fisicas, revendedores y vendedores online que buscan rentabilidad por pieza.</p>
+          </div>
+          <div class="ferreti-wholesale__card">
+            <b>Soporte directo</b>
+            <p>Hablas con el equipo Ferreti para resolver dudas, coordinar pedido y avanzar rapido.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ferreti-wholesale__section">
+        <h2 class="ferreti-wholesale__section-title">Como empezar</h2>
+        <div class="ferreti-wholesale__steps">
+          <div class="ferreti-wholesale__step">
+            <span class="ferreti-wholesale__step-number">1</span>
+            <h3>Escribenos</h3>
+            <p>Contactanos por WhatsApp, mensaje o llamada para decirnos que quieres vender Ferreti Hats.</p>
+          </div>
+          <div class="ferreti-wholesale__step">
+            <span class="ferreti-wholesale__step-number">2</span>
+            <h3>Revisamos tu pedido</h3>
+            <p>Te orientamos con disponibilidad, estilos, cantidades y opciones para tu tipo de negocio.</p>
+          </div>
+          <div class="ferreti-wholesale__step">
+            <span class="ferreti-wholesale__step-number">3</span>
+            <h3>Empiezas a vender</h3>
+            <p>Recibe tus gorras y suma una linea premium con identidad fuerte a tu inventario.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ferreti-wholesale__section">
+        <div class="ferreti-wholesale__contact">
+          <div class="ferreti-wholesale__contact-intro">
+            <h2 class="ferreti-wholesale__section-title">Hablemos de tu negocio</h2>
+            <p>
+              Si quieres precios de mayoreo, disponibilidad o condiciones para distribuidor, usa cualquiera de estos contactos.
+              Dejamos cada numero con opciones para llamar, enviar SMS o escribir por WhatsApp.
+            </p>
+          </div>
+
+          <div class="ferreti-wholesale__contact-list">
+            <div class="ferreti-wholesale__phone-card">
+              <strong>562-361-6352</strong>
+              <div class="ferreti-wholesale__phone-actions">
+                <a class="ferreti-wholesale__mini-btn ferreti-wholesale__mini-btn--red" href="tel:+15623616352">Llamar</a>
+                <a class="ferreti-wholesale__mini-btn" href="sms:+15623616352?&body=Hola%20Ferreti%20Hats%2C%20quiero%20informacion%20de%20mayoreo">SMS</a>
+                <a class="ferreti-wholesale__mini-btn" href="https://wa.me/15623616352?text=Hola%20Ferreti%20Hats%2C%20quiero%20informacion%20de%20mayoreo" target="_blank" rel="noopener">WhatsApp</a>
+              </div>
+            </div>
+
+            <div class="ferreti-wholesale__phone-card">
+              <strong>Visitanos</strong>
+              <p>15155 Garfield Ave, Paramount, CA 90723</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{%- else -%}
 {%- style -%}
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
@@ -22,6 +542,7 @@
     {{ page.content }}
   </div>
 </div>
+{%- endif -%}
 
 {% schema %}
 {

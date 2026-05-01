@@ -1445,6 +1445,31 @@
         "info": "t:settings_schema.cart.settings.cart_drawer.collection.info"
       },
       {
+        "type": "checkbox",
+        "id": "cart_free_shipping_enabled",
+        "label": "Mostrar barra de envio gratis",
+        "default": true
+      },
+      {
+        "type": "number",
+        "id": "cart_free_shipping_threshold",
+        "label": "Monto para activar envio gratis",
+        "default": 230,
+        "info": "Usa el monto visible, por ejemplo 200 para $200. Esta barra es visual; la tarifa real se configura en Shopify Admin."
+      },
+      {
+        "type": "text",
+        "id": "cart_free_shipping_message",
+        "label": "Progress message",
+        "default": "Ya casi llegas! Te faltan [amount] para obtener ENVIO GRATIS"
+      },
+      {
+        "type": "text",
+        "id": "cart_free_shipping_success",
+        "label": "Success message",
+        "default": "Lograste el monto para el envio gratis!"
+      },
+      {
         "type": "color_scheme",
         "id": "cart_color_scheme",
         "label": "t:sections.all.colors.label",

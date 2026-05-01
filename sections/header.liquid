@@ -13,9 +13,192 @@
 
 
 <style>
+  .header-wrapper {
+    background: #050505 !important;
+    color: #f5f5f5;
+    border-bottom: 0 !important;
+  }
+
+  .header-wrapper .header__heading-link,
+  .header-wrapper .header__menu-item,
+  .header-wrapper .header__icon,
+  .header-wrapper .list-menu__item,
+  .header-wrapper .link,
+  .header-wrapper summary {
+    color: #f5f5f5 !important;
+  }
+
+  .header-wrapper .header__active-menu-item {
+    text-decoration-color: #e03124;
+  }
+
+  .header-wrapper .header__submenu,
+  .header-wrapper .mega-menu__content {
+    background: rgba(5, 5, 5, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 35px rgba(0, 0, 0, 0.45);
+  }
+
+  .header-wrapper .header__submenu .list-menu__item--link,
+  .header-wrapper .mega-menu__link,
+  .header-wrapper .mega-menu__link--level-2 {
+    color: #ffffff !important;
+    opacity: 0.92;
+  }
+
+  .header-wrapper .header__submenu .list-menu__item--link:hover,
+  .header-wrapper .mega-menu__link:hover,
+  .header-wrapper .mega-menu__link--level-2:hover {
+    color: #ff3b30 !important;
+    opacity: 1;
+  }
+
+  .header-wrapper .header__submenu .list-menu__item--active,
+  .header-wrapper .mega-menu__link--active {
+    color: #ff3b30 !important;
+  }
+
+  .header-wrapper .list-menu__item--link {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .header-wrapper .header {
+    min-height: 5.2rem;
+  }
+
+  .ferreti-header-social {
+    display: none;
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-header .header.page-width {
+      max-width: 100%;
+      padding-left: 2.4rem;
+      padding-right: 2.4rem;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas:
+        'social logo icons'
+        'menu menu menu';
+      align-items: center;
+      row-gap: 1rem;
+      padding-top: 1.2rem !important;
+      padding-bottom: 0.8rem !important;
+    }
+
+    .ferreti-header-social {
+      grid-area: social;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      justify-self: start;
+    }
+
+    .ferreti-header-social .svg-wrapper {
+      width: 1.8rem;
+      height: 1.8rem;
+      display: block;
+    }
+
+    .header__heading {
+      grid-area: logo;
+      justify-self: center;
+      margin: 0;
+    }
+
+    .header__icons {
+      grid-area: icons;
+      justify-self: end;
+      padding-right: 0;
+    }
+
+    .header__inline-menu {
+      grid-area: menu;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 0.8rem;
+    }
+
+    .header__inline-menu .list-menu {
+      justify-content: center;
+      gap: 2.4rem;
+    }
+
+    /* Ferreti menu typography lock: bigger + uppercase */
+    .header__inline-menu .list-menu > li > .header__menu-item {
+      font-size: 1.32rem !important;
+      font-weight: 700 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.12em !important;
+    }
+
+    .header__inline-menu .list-menu > li > .header__menu-item > span,
+    .header__inline-menu .list-menu > li > a.header__menu-item,
+    .header__inline-menu .list-menu > li > a.header__menu-item > span,
+    .header__inline-menu .list-menu > li > header-menu > details > summary.header__menu-item,
+    .header__inline-menu .list-menu > li > header-menu > details > summary.header__menu-item > span {
+      text-transform: uppercase !important;
+      font-size: 1.32rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.12em !important;
+    }
+
+    .header-wrapper .mega-menu__content .mega-menu__link {
+      font-size: 1.18rem !important;
+      font-weight: 600 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.08em !important;
+    }
+
+    .header-wrapper .mega-menu__content .mega-menu__link--level-2 {
+      font-size: 1.24rem !important;
+      font-weight: 700 !important;
+    }
+
+    .header-wrapper .header__submenu .list-menu__item--link {
+      font-size: 1.16rem !important;
+      font-weight: 600 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.08em !important;
+    }
+  }
+
   header-drawer {
     justify-self: start;
     margin-left: -1.2rem;
+  }
+
+  .menu-drawer__navigation-container,
+  .menu-drawer__inner-container,
+  .menu-drawer__submenu,
+  .menu-drawer__navigation {
+    background-color: #050505 !important;
+  }
+
+  .menu-drawer__menu-item,
+  .menu-drawer__close-button,
+  .menu-drawer__account,
+  .menu-drawer__localization-form,
+  .menu-drawer .icon-arrow,
+  .menu-drawer .icon-caret {
+    color: #ffffff !important;
+  }
+
+  .menu-drawer__utility-links {
+    background-color: #000000 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .menu-drawer__navigation .list-menu__item--active {
+    color: #ff3b30 !important;
   }
 
   {%- if section.settings.sticky_header_type == 'reduce-logo-size' -%}
@@ -79,12 +262,12 @@
 
   .section-header {
     position: sticky; /* This is for fixing a Safari z-index issue. PR #2147 */
-    margin-bottom: {{ section.settings.margin_bottom | times: 0.75 | round: 0 }}px;
+    margin-bottom: 0 !important;
   }
 
   @media screen and (min-width: 750px) {
     .section-header {
-      margin-bottom: {{ section.settings.margin_bottom }}px;
+      margin-bottom: 0 !important;
     }
   }
 
@@ -138,9 +321,20 @@
       endif
     -%}
 
+    <div class="ferreti-header-social small-hide">
+      <a href="{{ settings.social_facebook_link | default: routes.root_url }}" class="link" rel="noopener noreferrer">
+        <span class="svg-wrapper">{{ 'icon-facebook.svg' | inline_asset_content }}</span>
+      </a>
+      <a href="{{ settings.social_instagram_link | default: routes.root_url }}" class="link" rel="noopener noreferrer">
+        <span class="svg-wrapper">{{ 'icon-instagram.svg' | inline_asset_content }}</span>
+      </a>
+    </div>
+
     {%- if section.settings.logo_position != 'middle-center' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
+      {%- else -%}
+        <div class="header__heading">
       {%- endif -%}
           <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
             {%- if settings.logo != blank -%}
@@ -165,6 +359,8 @@
           </a>
       {%- if request.page_type == 'index' -%}
         </h1>
+      {%- else -%}
+        </div>
       {%- endif -%}
     {%- endif -%}
 
@@ -181,6 +377,8 @@
     {%- if section.settings.logo_position == 'middle-center' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
+      {%- else -%}
+        <div class="header__heading">
       {%- endif -%}
           <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
             {%- if settings.logo != blank -%}
@@ -205,6 +403,8 @@
           </a>
       {%- if request.page_type == 'index' -%}
         </h1>
+      {%- else -%}
+        </div>
       {%- endif -%}
     {%- endif -%}
 
@@ -289,10 +489,6 @@
     </div>
   </header>
 </{{ header_tag }}>
-
-{%- if settings.cart_type == "notification" -%}
-  {%- render 'cart-notification', color_scheme: section.settings.color_scheme, desktop_menu_type: section.settings.menu_type_desktop -%}
-{%- endif -%}
 
 {% javascript %}
   class StickyHeader extends HTMLElement {
@@ -516,7 +712,7 @@
           "label": "t:sections.header.settings.menu_type_desktop.options__3.label"
         }
       ],
-      "default": "dropdown",
+      "default": "mega",
       "label": "t:sections.header.settings.menu_type_desktop.label"
     },
     {

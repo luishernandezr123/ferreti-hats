@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "ferreti-wholesale-page",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

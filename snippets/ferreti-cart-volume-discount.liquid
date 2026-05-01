@@ -1,0 +1,96 @@
+{%- comment -%}
+  Ferreti volume discount preview.
+  Counts hat/cap products in the cart and mirrors the product-page quantity tiers.
+{%- endcomment -%}
+
+{%- liquid
+  assign ferreti_hat_count = 0
+  assign ferreti_hat_subtotal = 0
+
+  for item in cart.items
+    assign ferreti_is_hat = false
+    assign ferreti_title = item.product.title | downcase
+    assign ferreti_type = item.product.type | downcase
+
+    if ferreti_title contains 'gorra' or ferreti_title contains 'hat' or ferreti_title contains 'cap' or ferreti_type contains 'gorra' or ferreti_type contains 'hat' or ferreti_type contains 'cap'
+      assign ferreti_is_hat = true
+    endif
+
+    for collection in item.product.collections
+      assign ferreti_collection_handle = collection.handle | downcase
+      if ferreti_collection_handle contains 'gorra' or ferreti_collection_handle contains 'belica' or ferreti_collection_handle contains 'calavera' or ferreti_collection_handle contains 'gallo' or ferreti_collection_handle contains 'caballo' or ferreti_collection_handle contains 'religiosa'
+        assign ferreti_is_hat = true
+      endif
+    endfor
+
+    if ferreti_is_hat
+      assign ferreti_hat_count = ferreti_hat_count | plus: item.quantity
+      assign ferreti_hat_subtotal = ferreti_hat_subtotal | plus: item.final_line_price
+    endif
+  endfor
+
+  assign ferreti_discount_percent = 0
+  if ferreti_hat_count >= 5
+    assign ferreti_discount_percent = 30
+  elsif ferreti_hat_count >= 4
+    assign ferreti_discount_percent = 20
+  elsif ferreti_hat_count >= 3
+    assign ferreti_discount_percent = 15
+  elsif ferreti_hat_count >= 2
+    assign ferreti_discount_percent = 10
+  endif
+
+  assign ferreti_next_qty = 2
+  if ferreti_hat_count >= 2 and ferreti_hat_count < 3
+    assign ferreti_next_qty = 3
+  elsif ferreti_hat_count >= 3 and ferreti_hat_count < 4
+    assign ferreti_next_qty = 4
+  elsif ferreti_hat_count >= 4 and ferreti_hat_count < 5
+    assign ferreti_next_qty = 5
+  endif
+
+  assign ferreti_missing_qty = ferreti_next_qty | minus: ferreti_hat_count
+  assign ferreti_discount_amount = ferreti_hat_subtotal | times: ferreti_discount_percent | divided_by: 100
+  assign ferreti_display_discount = ferreti_discount_amount
+  assign ferreti_promo_total = cart.total_price | minus: ferreti_discount_amount
+  assign ferreti_discount_is_live = false
+  if cart.total_discount > 0
+    assign ferreti_display_discount = cart.total_discount
+    assign ferreti_promo_total = cart.total_price
+    assign ferreti_discount_is_live = true
+  endif
+  assign ferreti_progress = ferreti_hat_count | times: 100 | divided_by: 5
+  if ferreti_progress > 100
+    assign ferreti_progress = 100
+  endif
+-%}
+
+{%- if ferreti_hat_count > 0 -%}
+  <div class="ferreti-cart-volume" aria-label="Descuento por cantidad en gorras">
+    <div class="ferreti-cart-volume__top">
+      <span class="ferreti-cart-volume__eyebrow">Compra mas, paga menos</span>
+      <span class="ferreti-cart-volume__count">{{ ferreti_hat_count }} {% if ferreti_hat_count == 1 %}gorra{% else %}gorras{% endif %}</span>
+    </div>
+
+    <div class="ferreti-cart-volume__bar" aria-hidden="true">
+      <span style="width: {{ ferreti_progress }}%;"></span>
+    </div>
+
+    <div class="ferreti-cart-volume__message">
+      {%- if ferreti_discount_percent > 0 -%}
+        <strong>{{ ferreti_discount_percent }}% OFF activado</strong>
+        <span>Ahorro: {{ ferreti_display_discount | money }}</span>
+      {%- else -%}
+        <strong>Agrega {{ ferreti_missing_qty }} mas y activa 10% OFF</strong>
+      {%- endif -%}
+    </div>
+
+    <div class="ferreti-cart-volume__tiers" aria-label="Niveles de descuento">
+      <span class="{% if ferreti_hat_count >= 2 %}is-active{% endif %}">2: 10%</span>
+      <span class="{% if ferreti_hat_count >= 3 %}is-active{% endif %}">3: 15%</span>
+      <span class="{% if ferreti_hat_count >= 4 %}is-active{% endif %}">4: 20%</span>
+      <span class="{% if ferreti_hat_count >= 5 %}is-active{% endif %}">5: 30%</span>
+    </div>
+
+  </div>
+{%- endif -%}

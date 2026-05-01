@@ -5,6 +5,7 @@ class CartDrawer extends HTMLElement {
     this.addEventListener('keyup', (evt) => evt.code === 'Escape' && this.close());
     this.querySelector('#CartDrawer-Overlay').addEventListener('click', this.close.bind(this));
     this.setHeaderCartIconAccessibility();
+    this.setupRecommendations();
   }
 
   setHeaderCartIconAccessibility() {
@@ -85,8 +86,65 @@ class CartDrawer extends HTMLElement {
 
     setTimeout(() => {
       this.querySelector('#CartDrawer-Overlay').addEventListener('click', this.close.bind(this));
+      this.setupRecommendations();
       this.open();
     });
+  }
+
+  setupRecommendations() {
+    const root = this.querySelector('[data-cart-recos]');
+    if (!root || root.dataset.bound === 'true') return;
+
+    const slides = Array.from(root.querySelectorAll('[data-cart-recos-slide]'));
+    const dots = Array.from(root.querySelectorAll('[data-cart-recos-dot]'));
+    const prev = root.querySelector('[data-cart-recos-prev]');
+    const next = root.querySelector('[data-cart-recos-next]');
+    const track = root.querySelector('.ferreti-cart-recos__track');
+    if (!slides.length) {
+      root.hidden = true;
+      return;
+    }
+
+    if (slides.length < 2) {
+      prev?.setAttribute('hidden', '');
+      next?.setAttribute('hidden', '');
+      dots.forEach((dot) => dot.setAttribute('hidden', ''));
+    }
+
+    let current = 0;
+    const isTouchCarousel = () => window.matchMedia('(max-width: 749px)').matches;
+    const update = (index) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === current));
+    };
+
+    const goTo = (index) => {
+      if (isTouchCarousel() && track) {
+        const target = slides[(index + slides.length) % slides.length];
+        track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+      }
+      update(index);
+    };
+
+    prev?.addEventListener('click', () => goTo(current - 1));
+    next?.addEventListener('click', () => goTo(current + 1));
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => goTo(Number(dot.dataset.index || 0)));
+    });
+
+    track?.addEventListener(
+      'scroll',
+      () => {
+        if (!isTouchCarousel()) return;
+        const width = track.clientWidth || 1;
+        update(Math.round(track.scrollLeft / width));
+      },
+      { passive: true }
+    );
+
+    root.dataset.bound = 'true';
+    update(0);
   }
 
   getSectionInnerHTML(html, selector = '.shopify-section') {

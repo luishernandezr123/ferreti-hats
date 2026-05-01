@@ -1,0 +1,843 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Montserrat:ital,wght@1,700;1,800;1,900&display=swap');
+
+.ferreti-home-section {
+  --ferreti-bg: #070809;
+  --ferreti-surface: #111417;
+  --ferreti-muted: #9da6ad;
+  --ferreti-line: rgba(255, 255, 255, 0.14);
+  --ferreti-accent: #d93025;
+  --ferreti-heading: 'Montserrat', sans-serif;
+  --ferreti-body: 'Barlow', Verdana, sans-serif;
+}
+
+body.template-index,
+body.template-index #MainContent {
+  background: #000;
+}
+
+.ferreti-main-slider {
+  position: relative;
+  width: 100%;
+  background: #000;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.ferreti-main-slider__slides {
+  position: relative;
+  min-height: clamp(34rem, 48vw, 76rem);
+}
+
+.ferreti-main-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.ferreti-main-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ferreti-main-slide__media,
+.ferreti-main-slide__media img,
+.ferreti-main-slide__media svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ferreti-main-slide__media,
+.ferreti-main-slide__media img,
+.ferreti-main-slide__media svg,
+.ferreti-main-slide__overlay {
+  pointer-events: none;
+}
+
+.ferreti-main-slide__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.38) 56%, rgba(0, 0, 0, 0.08) 100%);
+}
+
+.ferreti-main-slide__click {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+
+@media screen and (max-width: 749px) {
+  .ferreti-main-slider__slides {
+    min-height: clamp(38rem, 68vh, 44rem);
+  }
+
+  .ferreti-main-slide__media img,
+  .ferreti-main-slide__media svg {
+    object-position: center top;
+  }
+}
+
+.ferreti-main-slide__content {
+  position: absolute;
+  z-index: 2;
+  left: clamp(1.8rem, 5vw, 8rem);
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+  max-width: min(92vw, 90rem);
+}
+
+.ferreti-main-slide__pretitle {
+  margin: 0 0 0.6rem;
+  font-family: 'Barlow', Verdana, sans-serif;
+  text-transform: uppercase;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: clamp(2rem, 3vw, 6rem);
+}
+
+.ferreti-main-slide__title {
+  margin: 0;
+  font-family: 'Orbitron', 'Arial Narrow', sans-serif;
+  text-transform: uppercase;
+  font-style: italic;
+  line-height: 0.82;
+  letter-spacing: 0.01em;
+  font-size: clamp(6.2rem, 13vw, 24rem);
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+.ferreti-main-slide__subtitle {
+  margin: 0.7rem 0 0;
+  font-family: 'Barlow', Verdana, sans-serif;
+  text-transform: uppercase;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: clamp(2.2rem, 3.5vw, 6rem);
+}
+
+.ferreti-main-slide__signature {
+  margin-top: 0.8rem;
+  font-family: cursive;
+  font-size: clamp(3rem, 4vw, 7rem);
+  line-height: 1;
+}
+
+.ferreti-main-slider__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.ferreti-main-slider__dots {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.ferreti-main-slider__dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ferreti-main-slider__dot.is-active {
+  background: #fff;
+  width: 3.6rem;
+  border-radius: 999px;
+}
+
+.ferreti-home-section .ferreti-shell {
+  background: radial-gradient(circle at 15% 0, rgba(217, 48, 37, 0.2), transparent 50%),
+    radial-gradient(circle at 85% 100%, rgba(217, 48, 37, 0.14), transparent 38%), var(--ferreti-bg);
+  border: 1px solid var(--ferreti-line);
+  border-radius: 2.4rem;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.35);
+  padding: 2.4rem;
+  color: #f2f6fa;
+}
+
+.ferreti-full-bleed {
+  width: 100%;
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.ferreti-home-section .ferreti-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 9rem;
+  border: 1px solid var(--ferreti-line);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font: 600 1.2rem/1.1 var(--ferreti-body);
+  color: #f7d7d4;
+}
+
+.ferreti-home-section .ferreti-title,
+.ferreti-home-section .ferreti-subtitle {
+  font-family: var(--ferreti-heading);
+  letter-spacing: 0.03em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: #f8fafc;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+
+.ferreti-home-section .ferreti-title {
+  margin: 1.2rem 0 0.8rem;
+  font-size: clamp(4.6rem, 9vw, 10.2rem);
+  font-style: italic;
+  font-weight: 700;
+}
+
+.ferreti-home-section .ferreti-copy,
+.ferreti-home-section .ferreti-chip,
+.ferreti-home-section .ferreti-note,
+.ferreti-home-section .ferreti-quote,
+.ferreti-home-section .ferreti-proof-source {
+  font-family: var(--ferreti-body);
+}
+
+.ferreti-home-section .ferreti-copy {
+  color: var(--ferreti-muted);
+  margin: 0;
+  font-size: clamp(1.6rem, 1.65vw, 2rem);
+}
+
+.ferreti-home-section a:not(.button) {
+  color: #f8fafc;
+}
+
+.ferreti-home-section .ferreti-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.ferreti-home-section .button.ferreti-button-primary {
+  background: linear-gradient(100deg, #f04234 0%, #c11c12 100%);
+  border: 0;
+}
+
+.ferreti-home-section .ferreti-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+
+.ferreti-home-section .ferreti-chip {
+  border: 1px solid var(--ferreti-line);
+  border-radius: 9rem;
+  padding: 0.4rem 1rem;
+  font-size: 1.3rem;
+  color: #d8e1e8;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ferreti-urgency {
+  margin-bottom: 1.2rem;
+}
+
+.ferreti-urgency__bar {
+  background: linear-gradient(90deg, #8f0f0f 0%, #d93025 100%);
+  border-radius: 1.4rem;
+  padding: 1rem 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  font: 600 1.35rem/1.25 var(--ferreti-body);
+}
+
+.ferreti-urgency__timer {
+  font-family: var(--ferreti-heading);
+  letter-spacing: 0.05em;
+  font-size: 2.1rem;
+}
+
+.ferreti-hero-grid {
+  display: grid;
+  gap: 2.2rem;
+}
+
+.ferreti-hero-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+}
+
+.ferreti-hero-media {
+  position: relative;
+  min-height: 52rem;
+}
+
+.ferreti-hero-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.28) 55%, rgba(0, 0, 0, 0.52) 100%);
+}
+
+.ferreti-hero-media img,
+.ferreti-hero-media svg {
+  width: 100%;
+  height: 100%;
+  min-height: 52rem;
+  object-fit: cover;
+  display: block;
+}
+
+.ferreti-hero-banner__click-area {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  cursor: pointer;
+}
+
+.ferreti-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  max-width: 60rem;
+  padding: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ferreti-hero-overlay .button,
+.ferreti-hero-overlay a {
+  pointer-events: auto;
+}
+
+@media screen and (min-width: 990px) {
+  .ferreti-hero-overlay {
+    padding: 3.6rem;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .ferreti-hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+.ferreti-rating {
+  margin-top: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--ferreti-line);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ferreti-rating__stars {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.ferreti-rating__stars .svg-wrapper {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #ffd261;
+}
+
+.ferreti-rating__text {
+  font: 600 1.35rem/1.2 var(--ferreti-body);
+}
+
+.ferreti-bullets {
+  list-style: none;
+  margin: 1.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.ferreti-bullets li {
+  border: 1px solid var(--ferreti-line);
+  border-radius: 1.1rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font: 500 1.55rem/1.2 var(--ferreti-body);
+  color: #f6f8fb;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.ferreti-bullets li .svg-wrapper {
+  color: #86e38f;
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.ferreti-media-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(76%, 1fr);
+  overflow-x: auto;
+  gap: 1rem;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .ferreti-media-rail {
+    grid-auto-columns: minmax(46%, 1fr);
+  }
+}
+
+.ferreti-media-card {
+  scroll-snap-align: start;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  border: 1px solid var(--ferreti-line);
+  background: var(--ferreti-surface);
+}
+
+.ferreti-media-card .media,
+.ferreti-media-card iframe {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 0;
+  display: block;
+}
+
+.ferreti-media-card__caption {
+  margin: 0;
+  padding: 0.85rem 1rem 1.05rem;
+  font: 500 1.35rem/1.2 var(--ferreti-body);
+  color: #dce1e5;
+}
+
+.ferreti-review-card {
+  margin-top: 1.2rem;
+  border: 1px solid var(--ferreti-line);
+  border-radius: 1.2rem;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.ferreti-quote {
+  margin: 0;
+  font-size: 1.45rem;
+  color: #f2f5f7;
+}
+
+.ferreti-quote-author {
+  margin-top: 0.6rem;
+  color: var(--ferreti-muted);
+  font: 500 1.2rem/1.2 var(--ferreti-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ferreti-social-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media screen and (min-width: 750px) {
+  .ferreti-social-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .ferreti-social-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ferreti-proof-card {
+  border: 1px solid var(--ferreti-line);
+  border-radius: 1.2rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.ferreti-proof-media-empty {
+  aspect-ratio: 5 / 6;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.04), rgba(217, 48, 37, 0.18));
+  color: #f8c5bf;
+  font: 700 1.15rem/1 var(--ferreti-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ferreti-proof-card .media {
+  width: 100%;
+  aspect-ratio: 5 / 6;
+}
+
+.ferreti-proof-body {
+  padding: 1rem;
+}
+
+.ferreti-proof-source {
+  margin: 0;
+  font: 700 1.18rem/1 var(--ferreti-body);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #ffb4ad;
+}
+
+.ferreti-proof-quote {
+  margin: 0.5rem 0 0;
+  font: 500 1.4rem/1.32 var(--ferreti-body);
+  color: #f3f6f8;
+}
+
+.ferreti-proof-author {
+  margin: 0.7rem 0 0;
+  color: var(--ferreti-muted);
+  font: 500 1.2rem/1.2 var(--ferreti-body);
+}
+
+.ferreti-guarantee-grid {
+  display: grid;
+  gap: 1.4rem;
+}
+
+@media screen and (min-width: 990px) {
+  .ferreti-guarantee-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+.ferreti-guarantee-card {
+  border: 1px solid var(--ferreti-line);
+  border-radius: 1.6rem;
+  padding: 1.4rem;
+  background: linear-gradient(160deg, rgba(217, 48, 37, 0.16), rgba(255, 255, 255, 0.03));
+}
+
+.ferreti-promise-list {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ferreti-promise-list li {
+  border: 1px solid var(--ferreti-line);
+  border-radius: 1rem;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font: 500 1.35rem/1.2 var(--ferreti-body);
+}
+
+.ferreti-promise-list li .svg-wrapper {
+  width: 1.55rem;
+  height: 1.55rem;
+  color: #9fe5a5;
+}
+
+.ferreti-checkout-chips {
+  margin-top: 1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.ferreti-checkout-chips span {
+  border: 1px solid var(--ferreti-line);
+  border-radius: 9rem;
+  padding: 0.45rem 0.95rem;
+  font: 700 1.18rem/1 var(--ferreti-body);
+  letter-spacing: 0.06em;
+}
+
+.ferreti-home-pad {
+  padding-top: 0;
+  padding-bottom: 1.2rem;
+}
+
+.ferreti-category-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--ferreti-category-count, 4), minmax(0, 1fr));
+  gap: 0.8rem;
+  padding: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .ferreti-category-strip {
+    grid-template-columns: repeat(var(--ferreti-category-count, 4), minmax(0, 1fr));
+  }
+}
+
+.ferreti-category-card {
+  position: relative;
+  border-radius: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  width: 100%;
+  aspect-ratio: 1 / 1; /* Forced square as per reference */
+  background: #000;
+}
+
+.ferreti-category-card .media {
+  position: absolute;
+  inset: 0;
+}
+
+.ferreti-category-card img,
+.ferreti-category-card svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top; /* Ensure the top of the products is seen */
+}
+
+.ferreti-category-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.2) 45%, rgba(0, 0, 0, 0) 70%);
+  transition: background 0.4s ease;
+}
+
+.ferreti-category-card:hover::after {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0) 80%);
+}
+
+.ferreti-category-label {
+  position: absolute;
+  left: 1.6rem;
+  right: 1.6rem;
+  bottom: 1.4rem;
+  z-index: 1;
+  font-family: var(--ferreti-heading);
+  font-size: clamp(3.8rem, 5.5vw, 6.2rem);
+  line-height: 0.88;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  font-style: italic;
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.25), 0 0 35px rgba(255, 255, 255, 0.1); /* Glow effect */
+  transition: transform 0.4s ease, text-shadow 0.4s ease;
+}
+
+.ferreti-category-card:hover .ferreti-category-label {
+  transform: translateY(-0.5rem);
+  text-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+@media screen and (max-width: 749px) {
+  .ferreti-category-strip {
+    gap: 0.35rem;
+  }
+
+  .ferreti-category-card {
+    aspect-ratio: 0.78 / 1;
+  }
+
+  .ferreti-category-label {
+    left: 0.35rem;
+    right: 0.35rem;
+    bottom: 0.45rem;
+    font-size: clamp(0.82rem, 2.35vw, 1.08rem);
+    line-height: 1.02;
+    letter-spacing: 0.01em;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+
+.ferreti-showcase {
+  background: #000;
+  padding: 0.6rem 0 3rem;
+  --ferreti-showcase-card-media: 28rem;
+  --ferreti-showcase-card-body: 10.6rem;
+  --ferreti-showcase-card-total: 38.6rem;
+}
+
+.ferreti-showcase__title-band {
+  background: linear-gradient(90deg, rgba(8, 11, 20, 0.88), rgba(8, 11, 20, 0.74));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: var(--ferreti-showcase-title-height, 8.6rem);
+  display: grid;
+  place-items: center;
+  margin: 0 0 0.9rem;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ferreti-showcase__title-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, var(--ferreti-showcase-overlay-opacity, 0.68));
+  z-index: 0;
+}
+
+.ferreti-showcase__title {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  color: #f6f9ff;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-family: var(--ferreti-heading);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(4rem, 6.6vw, 7.2rem);
+  position: relative;
+  z-index: 1;
+}
+
+.ferreti-showcase__filters {
+  width: min(1320px, calc(100vw - 2rem));
+  margin: 0 auto 1.3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ferreti-showcase__filter-pill {
+  min-height: 3.2rem;
+  padding: 0.7rem 2.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: transparent;
+  color: #fff;
+  font-family: var(--ferreti-body);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ferreti-showcase__filter-pill:hover {
+  border-color: #ff2b2b;
+}
+
+.ferreti-showcase__filter-pill.is-active {
+  background: #ff1d1d;
+  border-color: #ff1d1d;
+  color: #fff;
+}
+
+.ferreti-showcase__item.is-hidden {
+  display: none;
+}
+
+.ferreti-showcase__grid {
+  width: min(1320px, calc(100vw - 2rem));
+  margin: 0 auto;
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ferreti-showcase__item {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.ferreti-showcase__item > .ferreti-product-card {
+  width: 100%;
+}
+
+@media screen and (min-width: 900px) {
+  .ferreti-showcase__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Card and Modal overrides removed to unify with global styles */
+
+@media screen and (max-width: 749px) {
+  .ferreti-showcase__filters {
+    width: calc(100vw - 1.6rem);
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+  }
+
+  .ferreti-showcase__filter-pill {
+    min-height: 2.8rem;
+    padding: 0.55rem 1.45rem;
+    font-size: 1.5rem;
+  }
+
+  .ferreti-showcase__grid {
+    width: calc(100vw - 1.6rem);
+    gap: 0.5rem;
+  }
+}
+
+.ferreti-showcase__cta {
+  text-align: center;
+  margin-top: 1.4rem;
+}
+
+.ferreti-showcase__cta .button {
+  background: transparent;
+  border: 1px solid #b71616;
+  color: #ff4444;
+  min-height: 3.2rem;
+}
+
+@media screen and (min-width: 750px) {
+  .ferreti-home-pad {
+    padding-top: 0;
+    padding-bottom: 1.8rem;
+  }
+
+  .ferreti-category-strip {
+    padding: 0;
+  }
+}

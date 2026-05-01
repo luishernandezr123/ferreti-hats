@@ -1,0 +1,247 @@
+{{ 'section-ferreti-home.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ferreti-home.js' | asset_url }}" defer="defer"></script>
+
+{%- assign bullet_blocks = section.blocks | where: 'type', 'bullet' -%}
+{%- liquid
+  assign hero_click_link = section.settings.banner_link
+  if hero_click_link == blank
+    assign hero_click_link = section.settings.primary_button_link
+  endif
+  if hero_click_link == blank
+    assign hero_click_link = section.settings.secondary_button_link
+  endif
+-%}
+
+<section class="ferreti-home-section ferreti-home-pad color-{{ section.settings.color_scheme }} gradient">
+  <div class="ferreti-full-bleed">
+    {%- if section.settings.show_urgency -%}
+      <div class="ferreti-urgency">
+        <div class="ferreti-urgency__bar">
+          <span>{{ section.settings.urgency_text | escape }}</span>
+          {%- if section.settings.countdown_end != blank -%}
+            <span class="ferreti-urgency__timer" data-countdown-end="{{ section.settings.countdown_end | escape }}">--:--:--</span>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="ferreti-hero-banner ferreti-shell">
+      <div class="ferreti-hero-media">
+        {%- if section.settings.hero_image != blank -%}
+          {{
+            section.settings.hero_image
+            | image_url: width: 2400
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              sizes: '(min-width: 1200px) 1120px, 96vw',
+              widths: '900, 1200, 1600, 2000, 2400'
+          }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+
+      {%- if hero_click_link != blank -%}
+        <a class="ferreti-hero-banner__click-area" href="{{ hero_click_link }}" aria-label="{{ section.settings.heading | strip_html | escape }}"></a>
+      {%- endif -%}
+
+      <div class="ferreti-hero-overlay">
+        {%- if section.settings.kicker != blank -%}
+          <p class="ferreti-kicker">{{ section.settings.kicker | escape }}</p>
+        {%- endif -%}
+
+        <h1 class="ferreti-title">{{ section.settings.heading }}</h1>
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="ferreti-copy">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.rating_text != blank -%}
+          <div class="ferreti-rating">
+            <span class="ferreti-rating__stars" aria-hidden="true">
+              <span class="svg-wrapper">{{- 'icon-star.svg' | inline_asset_content -}}</span>
+              <span class="svg-wrapper">{{- 'icon-star.svg' | inline_asset_content -}}</span>
+              <span class="svg-wrapper">{{- 'icon-star.svg' | inline_asset_content -}}</span>
+              <span class="svg-wrapper">{{- 'icon-star.svg' | inline_asset_content -}}</span>
+              <span class="svg-wrapper">{{- 'icon-star.svg' | inline_asset_content -}}</span>
+            </span>
+            <span class="ferreti-rating__text">{{ section.settings.rating_text | escape }}</span>
+          </div>
+        {%- endif -%}
+
+        {%- if bullet_blocks.size > 0 -%}
+          <ul class="ferreti-bullets" role="list">
+            {%- for block in bullet_blocks -%}
+              <li {{ block.shopify_attributes }}>
+                <span class="svg-wrapper">{{- 'icon-check-mark.svg' | inline_asset_content -}}</span>
+                <span>{{ block.settings.text | escape }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        <div class="ferreti-actions">
+          {%- if section.settings.primary_button_label != blank -%}
+            <a
+              {% if section.settings.primary_button_link != blank %}
+                href="{{ section.settings.primary_button_link }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+              class="button ferreti-button-primary"
+            >
+              {{ section.settings.primary_button_label | escape }}
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.secondary_button_label != blank -%}
+            <a
+              {% if section.settings.secondary_button_link != blank %}
+                href="{{ section.settings.secondary_button_link }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+              class="button button--secondary"
+            >
+              {{ section.settings.secondary_button_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Ferreti Hero",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-4"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_urgency",
+      "label": "Show urgency bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "urgency_text",
+      "label": "Urgency text",
+      "default": "Only 14 Blackout hats left. Free Texas shipping ends tonight."
+    },
+    {
+      "type": "text",
+      "id": "countdown_end",
+      "label": "Countdown end datetime (ISO)",
+      "default": "2026-12-31T23:59:59-06:00"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero image"
+    },
+    {
+      "type": "url",
+      "id": "banner_link",
+      "label": "Link del banner completo"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "NEW COLLECTION"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "EXTREME COMPETITION"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Bold statement headline, social proof, and direct CTA for fast conversion."
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating text",
+      "default": "4.8 stars from 340+ reviews"
+    },
+    {
+      "type": "text",
+      "id": "primary_button_label",
+      "label": "Primary button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "primary_button_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_button_label",
+      "label": "Secondary button label",
+      "default": "See best sellers"
+    },
+    {
+      "type": "url",
+      "id": "secondary_button_link",
+      "label": "Secondary button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bullet",
+      "name": "Bullet",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Reinforced shape that does not collapse"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ferreti Hero",
+      "blocks": [
+        {
+          "type": "bullet",
+          "settings": {
+            "text": "Reinforced shape that does not collapse"
+          }
+        },
+        {
+          "type": "bullet",
+          "settings": {
+            "text": "Ships in 2 days across Texas"
+          }
+        },
+        {
+          "type": "bullet",
+          "settings": {
+            "text": "Easy returns if it is not your fit"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

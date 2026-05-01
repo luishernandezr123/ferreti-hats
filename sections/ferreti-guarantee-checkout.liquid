@@ -1,0 +1,168 @@
+{{ 'section-ferreti-home.css' | asset_url | stylesheet_tag }}
+
+<section class="ferreti-home-section ferreti-home-pad color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width">
+    <div class="ferreti-shell ferreti-guarantee-grid">
+      <div>
+        {%- if section.settings.kicker != blank -%}
+          <p class="ferreti-kicker">{{ section.settings.kicker | escape }}</p>
+        {%- endif -%}
+
+        <h2 class="ferreti-title" style="font-size: clamp(3.6rem, 6.5vw, 6.8rem);">{{ section.settings.heading }}</h2>
+        {%- if section.settings.copy != blank -%}
+          <p class="ferreti-copy">{{ section.settings.copy }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <div class="ferreti-actions">
+            <a
+              {% if section.settings.button_link != blank %}
+                href="{{ section.settings.button_link }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+              class="button ferreti-button-primary"
+            >
+              {{ section.settings.button_label | escape }}
+            </a>
+          </div>
+        {%- endif -%}
+
+        <div class="ferreti-checkout-chips">
+          <span>Shop Pay</span>
+          <span>Apple Pay</span>
+          <span>Google Pay</span>
+          <span>Card</span>
+        </div>
+
+        {%- if section.settings.checkout_note != blank -%}
+          <p class="ferreti-note" style="margin-top: 1rem; color: var(--ferreti-muted);">{{ section.settings.checkout_note | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <aside class="ferreti-guarantee-card">
+        <h3 class="ferreti-subtitle" style="margin: 0; font-size: clamp(2.8rem, 4vw, 4rem);">
+          {{ section.settings.guarantee_title }}
+        </h3>
+        {%- if section.settings.guarantee_copy != blank -%}
+          <p class="ferreti-copy" style="margin-top: 0.8rem;">{{ section.settings.guarantee_copy }}</p>
+        {%- endif -%}
+
+        <ul class="ferreti-promise-list" role="list">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>
+              <span class="svg-wrapper">{{- 'icon-check-mark.svg' | inline_asset_content -}}</span>
+              <span>{{ block.settings.text | escape }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Ferreti Guarantee",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Risk reversal"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Buy in one click, zero stress."
+    },
+    {
+      "type": "textarea",
+      "id": "copy",
+      "label": "Copy",
+      "default": "Fast checkout options remove friction. Buyers complete payment in seconds from mobile."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Get your cap now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "checkout_note",
+      "label": "Checkout note",
+      "default": "Encrypted payments + instant confirmation"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "guarantee_title",
+      "label": "Guarantee title",
+      "default": "Ferreti battle guarantee"
+    },
+    {
+      "type": "textarea",
+      "id": "guarantee_copy",
+      "label": "Guarantee copy",
+      "default": "Wear it, test it, and if you do not like how it fits your style, we return your money."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "Promise",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "No-questions return window"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ferreti Guarantee",
+      "blocks": [
+        {
+          "type": "promise",
+          "settings": {
+            "text": "No-questions return window"
+          }
+        },
+        {
+          "type": "promise",
+          "settings": {
+            "text": "Tracked shipping on every order"
+          }
+        },
+        {
+          "type": "promise",
+          "settings": {
+            "text": "Customer support by chat and email"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

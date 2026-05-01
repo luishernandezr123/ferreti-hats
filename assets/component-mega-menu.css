@@ -85,3 +85,76 @@
 .mega-menu__list--condensed .mega-menu__link {
   font-weight: normal;
 }
+
+/* Ferreti Custom Mega Menu */
+.ferreti-mega-menu--gorras {
+  display: flex !important;
+  gap: 8rem;
+  padding: 1rem 0 2rem;
+}
+
+.ferreti-mega-menu__special-links {
+  flex: 0 0 24rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  padding-right: 4rem;
+  list-style: none;
+}
+
+.ferreti-mega-menu__special-links li {
+  margin-bottom: 0.5rem;
+}
+
+.ferreti-mega-menu__special-links .mega-menu__link {
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: bold;
+}
+
+.ferreti-link--highlight {
+  color: #ff3b30 !important;
+  font-style: italic;
+  font-weight: 800 !important;
+}
+
+.ferreti-mega-menu__collections {
+  flex: 1;
+}
+
+.ferreti-mega-menu__title {
+  margin: 0 0 1.5rem 0;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.8rem;
+}
+
+.ferreti-mega-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem 3rem;
+  list-style: none;
+  padding: 0;
+}
+
+.ferreti-mega-menu__grid li a {
+  font-size: 1.3rem;
+  opacity: 0.8;
+}
+
+.ferreti-mega-menu__grid li a:hover {
+  opacity: 1;
+  color: #ff3b30 !important;
+}
+
+@media screen and (max-width: 1200px) {
+  .ferreti-mega-menu--gorras {
+    gap: 4rem;
+  }
+  .ferreti-mega-menu__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

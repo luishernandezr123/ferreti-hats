@@ -69,7 +69,8 @@
 }
 
 /* Needed for gradient continuity with or without animation so that transparent PNG images come up as we would expect */
-.card__inner.color-scheme-1 {
+.card__inner.color-scheme-1,
+.card__inner.color-scheme-4 {
   background: transparent;
 }
 
@@ -90,7 +91,7 @@
 }
 
 .card-information {
-  text-align: var(--text-alignment);
+  text-align: center !important;
 }
 
 .card__media,
@@ -137,6 +138,7 @@
 .card__information {
   grid-row-start: 2;
   padding: 1.3rem 1rem;
+  text-align: center;
 }
 
 .card:not(.ratio) > .card__content {
@@ -291,9 +293,10 @@
 
 .card__media .media img {
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center center;
   width: 100%;
+  background: transparent;
 }
 
 .card__inner:not(.ratio) > .card__content {
@@ -302,7 +305,11 @@
 
 .card__heading {
   margin-top: 0;
-  margin-bottom: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: var(--font-body-family);
 }
 
 .card__heading:last-child {

@@ -1,0 +1,252 @@
+{{ 'ferreti-product-testimonials.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign cards_markup = ''
+  assign cards_count = 0
+  assign total_blocks = section.blocks.size
+
+  if total_blocks > 0
+    assign cards_to_show = section.settings.cards_to_show
+    if cards_to_show == blank or cards_to_show < 1
+      assign cards_to_show = 6
+    endif
+
+    if cards_to_show > total_blocks
+      assign cards_to_show = total_blocks
+    endif
+
+    assign start_index = product.id | modulo: total_blocks
+    assign rendered_count = 0
+
+    capture cards_markup
+      for block in section.blocks offset: start_index
+        render 'ferreti-testimonial-card', block: block
+        assign rendered_count = rendered_count | plus: 1
+        if rendered_count >= cards_to_show
+          break
+        endif
+      endfor
+
+      if rendered_count < cards_to_show
+        assign remaining_count = cards_to_show | minus: rendered_count
+        for block in section.blocks limit: remaining_count
+          render 'ferreti-testimonial-card', block: block
+        endfor
+      endif
+    endcapture
+
+    assign cards_count = cards_to_show
+  endif
+
+  assign resolved_heading = section.settings.heading
+  if resolved_heading == blank
+    assign resolved_heading = 'Por que terminan pidiendo otra'
+  endif
+
+  assign resolved_subheading = section.settings.subheading
+  assign section_label = section.settings.section_label
+  if section_label == blank
+    assign section_label = 'Testimonios'
+  endif
+-%}
+
+{%- if cards_count > 0 -%}
+  <section class="ferreti-product-testimonials color-{{ section.settings.color_scheme }} gradient" id="FerretiProductTestimonials-{{ section.id }}">
+    <div class="page-width ferreti-product-testimonials__inner">
+      <div class="ferreti-product-testimonials__header">
+        <div>
+          <p class="ferreti-product-testimonials__eyebrow">{{ section_label | escape }}</p>
+          <h2 class="ferreti-product-testimonials__title">{{ resolved_heading | escape }}</h2>
+          {%- if resolved_subheading != blank -%}
+            <p class="ferreti-product-testimonials__subtitle">{{ resolved_subheading | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if cards_count > 1 -%}
+          <div class="ferreti-product-testimonials__controls">
+            <button
+              type="button"
+              class="ferreti-product-testimonials__button"
+              data-testimonial-prev
+              aria-label="Ver testimonios anteriores"
+            >
+              <span aria-hidden="true">&larr;</span>
+            </button>
+            <button
+              type="button"
+              class="ferreti-product-testimonials__button"
+              data-testimonial-next
+              aria-label="Ver mas testimonios"
+            >
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="ferreti-product-testimonials__viewport" data-testimonial-track>
+        {{ cards_markup }}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function() {
+      function initFerretiProductTestimonials(scope) {
+        var root = scope || document;
+        var sections = root.querySelectorAll('.ferreti-product-testimonials');
+
+        sections.forEach(function(section) {
+          if (section.dataset.ready === 'true') return;
+
+          var track = section.querySelector('[data-testimonial-track]');
+          var prevButton = section.querySelector('[data-testimonial-prev]');
+          var nextButton = section.querySelector('[data-testimonial-next]');
+
+          if (!track) return;
+
+          section.dataset.ready = 'true';
+
+          function scrollTrack(direction) {
+            var card = track.querySelector('.ferreti-testimonial-card');
+            var gap = 16;
+            var step = track.clientWidth * 0.88;
+
+            if (card) {
+              var cardStyles = window.getComputedStyle(track);
+              gap = parseFloat(cardStyles.columnGap || cardStyles.gap || 16);
+              step = card.getBoundingClientRect().width + gap;
+            }
+
+            track.scrollBy({
+              left: direction * step,
+              behavior: 'smooth'
+            });
+          }
+
+          if (prevButton) {
+            prevButton.addEventListener('click', function() {
+              scrollTrack(-1);
+            });
+          }
+
+          if (nextButton) {
+            nextButton.addEventListener('click', function() {
+              scrollTrack(1);
+            });
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        initFerretiProductTestimonials(document);
+      });
+
+      document.addEventListener('shopify:section:load', function(event) {
+        initFerretiProductTestimonials(event.target);
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Ferreti Testimonials",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-4"
+    },
+    {
+      "type": "text",
+      "id": "section_label",
+      "label": "Eyebrow",
+      "default": "Testimonios"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Por que terminan pidiendo otra"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Lo primero que notan es el fit, la estructura y lo bien que se ve puesta."
+    },
+    {
+      "type": "range",
+      "id": "cards_to_show",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "label": "Cards to show",
+      "default": 6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "limit": 60,
+      "settings": [
+        {
+          "type": "collection",
+          "id": "target_collection",
+          "label": "Target collection"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_global_fallback",
+          "label": "Use as global fallback",
+          "default": false
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "label": "Stars",
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "La calidad se siente desde que la sacas de la caja."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "Cliente Ferreti"
+        },
+        {
+          "type": "text",
+          "id": "location",
+          "label": "Location"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ferreti Testimonials"
+    }
+  ]
+}
+{% endschema %}

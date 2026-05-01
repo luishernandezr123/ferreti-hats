@@ -1,0 +1,110 @@
+{{ 'section-ferreti-home.css' | asset_url | stylesheet_tag }}
+
+<section class="ferreti-home-section color-{{ section.settings.color_scheme }} gradient" style="padding-bottom: 0;">
+  <div class="ferreti-full-bleed">
+    {%- assign ferreti_visible_blocks = 0 -%}
+    {%- for block in section.blocks -%}
+      {%- if block.settings.image != blank -%}
+        {%- assign ferreti_visible_blocks = ferreti_visible_blocks | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign ferreti_visible_blocks = ferreti_visible_blocks | at_least: 1 | at_most: 4 -%}
+
+    <div class="ferreti-category-strip" style="--ferreti-category-count: {{ ferreti_visible_blocks }};">
+      {%- for block in section.blocks -%}
+        {%- if block.settings.image != blank -%}
+          <a
+            {% if block.settings.link != blank %}
+              href="{{ block.settings.link }}"
+            {% else %}
+              role="link" aria-disabled="true"
+            {% endif %}
+            class="ferreti-category-card"
+            {{ block.shopify_attributes }}
+          >
+            <div class="media">
+              {{
+                block.settings.image
+                | image_url: width: 1200
+                | image_tag:
+                  loading: 'lazy',
+                  sizes: '(min-width: 750px) 32vw, 96vw',
+                  widths: '480, 700, 960, 1200'
+              }}
+            </div>
+            <span class="ferreti-category-label">{{ block.settings.title | escape }}</span>
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Ferreti Category Strip",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-4"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Caps"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ferreti Category Strip",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "title": "Jeans"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Tenis"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Gorras"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

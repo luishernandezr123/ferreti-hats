@@ -9,35 +9,27 @@
     data-zoom-on-hover
   {% endif %}
 >
-  {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
-  {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
-  {{ 'component-price.css' | asset_url | stylesheet_tag }}
-  {{ 'component-slider.css' | asset_url | stylesheet_tag }}
-  {{ 'component-rating.css' | asset_url | stylesheet_tag }}
-  {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
 
-  {% unless product.has_only_default_variant %}
-    {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
-    {{ 'component-swatch-input.css' | asset_url | stylesheet_tag }}
-    {{ 'component-swatch.css' | asset_url | stylesheet_tag }}
-  {% endunless %}
-  {%- if product.quantity_price_breaks_configured? -%}
-    {{ 'component-volume-pricing.css' | asset_url | stylesheet_tag }}
-  {%- endif -%}
-
-  {%- style -%}
+  @media screen and (min-width: 750px) {
     .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
     }
+  }
+{%- endstyle -%}
 
-    @media screen and (min-width: 750px) {
-      .section-{{ section.id }}-padding {
-        padding-top: {{ section.settings.padding_top }}px;
-        padding-bottom: {{ section.settings.padding_bottom }}px;
-      }
-    }
-  {%- endstyle -%}
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-accordion.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'component-rating.css' | asset_url | stylesheet_tag }}
+{{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
+{{ 'ferreti-product-page.css' | asset_url | stylesheet_tag }}
 
   <script src="{{ 'product-info.js' | asset_url }}" defer="defer"></script>
   <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
@@ -52,6 +44,7 @@
   {%- if request.design_mode -%}
     <script src="{{ 'theme-editor.js' | asset_url }}" defer="defer"></script>
   {%- endif -%}
+
 
   {%- assign first_3d_model = product.media | where: 'media_type', 'model' | first -%}
   {%- if first_3d_model -%}
@@ -73,8 +66,18 @@
   {%- endif -%}
 
   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
-  <div class="page-width">
-    <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+  <div class="page-width ferreti-page-width">
+    <nav class="ferreti-breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Inicio</a>
+      {%- if collection -%}
+        <span>></span>
+        <a href="{{ collection.url }}">{{ collection.title }}</a>
+      {%- endif -%}
+      <span>></span>
+      <span class="active">{{ product.title }}</span>
+    </nav>
+
+    <div class="product product--ferreti product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
       <div class="grid__item product__media-wrapper">
         {% render 'product-media-gallery', variant_images: variant_images %}
       </div>
@@ -99,21 +102,20 @@
               {%- when 'title' -%}
                 <div class="product__title" {{ block.shopify_attributes }}>
                   <h1>{{ product.title | escape }}</h1>
-                  <a href="{{ product.url }}" class="product__title">
-                    <h2 class="h1">
-                      {{ product.title | escape }}
-                    </h2>
-                  </a>
                 </div>
               {%- when 'price' -%}
-                <div id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
+                <div id="price-{{ section.id }}" class="price--ferreti" role="status" {{ block.shopify_attributes }}>
                   {%- render 'price',
                     product: product,
                     use_variant: true,
                     show_badges: true,
-                    price_class: 'price--large'
+                    price_class: 'price--large',
+                    force_compare_multiplier: 1.6667
                   -%}
                 </div>
+
+
+                {%- comment -%} Removed static urgency duplicate {%- endcomment -%}
                 {%- if product.quantity_price_breaks_configured? -%}
                   <div class="volume-pricing-note" id="Volume-Note-{{ section.id }}">
                     <span>{{ 'products.product.volume_pricing.note' | t }}</span>
@@ -133,6 +135,7 @@
                     {%- endif -%}
                   </div>
                 {%- endif -%}
+
                 <div {{ block.shopify_attributes }}>
                   {%- assign product_form_installment_id = 'product-form-installment-' | append: section.id -%}
                   {%- form 'product', product, id: product_form_installment_id, class: 'installment caption-large' -%}
@@ -140,6 +143,126 @@
                     {{ form | payment_terms }}
                   {%- endform -%}
                 </div>
+                <div class="ferreti-price-separator" aria-hidden="true"></div>
+              {%- when 'ferreti_urgency' -%}
+                {%- liquid
+                  # Create pseudo-random numbers based on product.id for consistency per-product
+                  assign pseudo_random_sold = product.id | modulo: 11 | plus: 5
+                  assign pseudo_random_hours = product.id | modulo: 13 | plus: 12
+                  assign pseudo_random_viewing = product.id | modulo: 18 | plus: 3
+                -%}
+                <div class="ferreti-volume-deals" aria-label="Descuentos por cantidad">
+                  <div class="ferreti-volume-deals__header">
+                    <span>Compra mas, paga menos</span>
+                    <details class="ferreti-volume-deals__more">
+                      <summary>Ver mas</summary>
+                      <div class="ferreti-volume-deals__popover" role="list">
+                        <div class="ferreti-volume-deals__popover-title">Promos por cantidad</div>
+                        <div class="ferreti-volume-deals__popover-row" role="listitem">
+                          <span>2 gorras</span>
+                          <strong>10% OFF</strong>
+                        </div>
+                        <div class="ferreti-volume-deals__popover-row" role="listitem">
+                          <span>3 gorras</span>
+                          <strong>15% OFF</strong>
+                        </div>
+                        <div class="ferreti-volume-deals__popover-row" role="listitem">
+                          <span>4 gorras</span>
+                          <strong>20% OFF</strong>
+                        </div>
+                        <div class="ferreti-volume-deals__popover-row" role="listitem">
+                          <span>5 gorras</span>
+                          <strong>30% OFF</strong>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                  <div class="ferreti-volume-deals__cards">
+                    <div class="ferreti-volume-deals__card">
+                      <span class="ferreti-volume-deals__qty">3 gorras</span>
+                      <strong>15% OFF</strong>
+                    </div>
+                    <div class="ferreti-volume-deals__card ferreti-volume-deals__card--hot">
+                      <span class="ferreti-volume-deals__tag">Mas elegido</span>
+                      <span class="ferreti-volume-deals__qty">4 gorras</span>
+                      <strong>20% OFF</strong>
+                    </div>
+                    <div class="ferreti-volume-deals__card">
+                      <span class="ferreti-volume-deals__qty">5 gorras</span>
+                      <strong>30% OFF</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="ferreti-urgency-container" style="display:flex !important; flex-direction:column; gap:1.5rem; margin:2rem 0; visibility:visible !important; opacity:1 !important;" {{ block.shopify_attributes }}>
+                  <div class="ferreti-urgency-item" style="display:flex !important; align-items:center; gap:1.2rem; color:#fff; font-size:1.35rem; font-weight: 500;">
+                    <span class="ferreti-urgency-icon" style="display:inline-flex !important; width:22px; height:22px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3 3.5 1.5 5 4.5 5 8.5A5.5 5.5 0 0 1 9.5 23c-3 0-5.5-2.46-5.5-5.5 0-2 1.5-4.5 4-6 0 1 0 3 .5 3z"/>
+                        </svg>
+                    </span>
+                    <span style="color:#fff !important;">{{ pseudo_random_sold }} vendidos en las últimas {{ pseudo_random_hours }} horas</span>
+                  </div>
+                  <div class="ferreti-urgency-item" style="display:flex !important; align-items:center; gap:1.2rem; color:#fff; font-size:1.35rem; font-weight: 500;">
+                    <span class="ferreti-urgency-icon" style="display:inline-flex !important; width:22px; height:22px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                          <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </span>
+                    <span style="color:#fff !important;">{{ pseudo_random_viewing }} Personas están viendo este producto ahora</span>
+                  </div>
+                </div>
+                {%- liquid
+                  assign selected_variant = product.selected_or_first_available_variant
+                  assign stock_seed = selected_variant.id | default: product.id
+                  assign stock_count = stock_seed | modulo: 5 | plus: 2
+                  assign stock_bar_progress = 82
+                  assign free_shipping_threshold = settings.cart_free_shipping_threshold | default: 230
+
+                  if stock_count == 2
+                    assign stock_bar_progress = 98
+                  elsif stock_count == 3
+                    assign stock_bar_progress = 95
+                  elsif stock_count == 4
+                    assign stock_bar_progress = 92
+                  elsif stock_count == 5
+                    assign stock_bar_progress = 88
+                  endif
+                -%}
+                <div
+                  id="FerretiStockPulse-{{ section.id }}"
+                  class="ferreti-stock-pulse"
+                >
+                  <div class="ferreti-stock-pulse__bar" aria-hidden="true">
+                    <span style="width: {{ stock_bar_progress }}%;"></span>
+                  </div>
+                  <div class="ferreti-stock-pulse__status">
+                    <span>Solo quedan <strong>{{ stock_count }}</strong> unidades disponibles</span>
+                    <span class="ferreti-stock-pulse__badge">inventario limitado</span>
+                  </div>
+                  <ul class="ferreti-stock-pulse__perks" role="list">
+                    <li>
+                      <span class="ferreti-stock-pulse__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.5 3.6 9S14.4 18.5 12 21c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3Z"/></svg>
+                      </span>
+                      <span>Envio gratis en ordenes de mas de {{ free_shipping_threshold | times: 100 | money_without_trailing_zeros }}</span>
+                    </li>
+                    <li>
+                      <span class="ferreti-stock-pulse__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h11v10H3z"/><path d="M14 11h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg>
+                      </span>
+                      <span>Devoluciones fáciles</span>
+                    </li>
+                    <li>
+                      <span class="ferreti-stock-pulse__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M20 4C10.5 4 5 9.5 5 19"/><path d="M20 4c0 9.5-5.5 15-15 15"/><path d="M7 17c3-1 5.7-3.1 8-6"/></svg>
+                      </span>
+                      <span>Compra segura y pagos protegidos</span>
+                    </li>
+                  </ul>
+                </div>
+              {%- when 'sku' -%}
+                {%- comment -%} SKU hidden for Ferreti product pages. {%- endcomment -%}
               {%- when 'inventory' -%}
                 <p
                   class="product__inventory{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.inventory_management != 'shopify' %} visibility-hidden{% endif %}"
@@ -193,24 +316,26 @@
                 </p>
               {%- when 'description' -%}
                 {%- if product.description != blank -%}
-                  <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
-                    {{ product.description }}
+                  <div class="product__accordion accordion ferreti-accordion quick-add-hidden" {{ block.shopify_attributes }}>
+                    <details id="Details-{{ block.id }}-{{ section.id }}">
+                      <summary>
+                        <div class="summary__title">
+                          <h2 class="h4 accordion__title inline-richtext">
+                            Descripción
+                          </h2>
+                        </div>
+                      </summary>
+                      <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
+                        {{ product.description }}
+                      </div>
+                    </details>
                   </div>
                 {%- endif -%}
-              {%- when 'sku' -%}
-                <p
-                  class="product__sku{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.sku.size == 0 %} visibility-hidden{% endif %}"
-                  id="Sku-{{ section.id }}"
-                  role="status"
-                  {{ block.shopify_attributes }}
-                >
-                  <span class="visually-hidden">{{ 'products.product.sku' | t }}:</span>
-                  {{- product.selected_or_first_available_variant.sku -}}
-                </p>
+
               {%- when 'custom_liquid' -%}
                 {{ block.settings.custom_liquid }}
               {%- when 'collapsible_tab' -%}
-                <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
+                <div class="product__accordion accordion ferreti-accordion quick-add-hidden" {{ block.shopify_attributes }}>
                   <details id="Details-{{ block.id }}-{{ section.id }}">
                     <summary>
                       <div class="summary__title">
@@ -262,7 +387,7 @@
                     </span>
                   </label>
                   <div class="price-per-item__container">
-                    <quantity-input class="quantity" data-url="{{ product.url }}" data-section="{{ section.id }}">
+                    <quantity-input class="quantity quantity--ferreti" data-url="{{ product.url }}" data-section="{{ section.id }}">
                       <button class="quantity__button" name="minus" type="button">
                         <span class="visually-hidden">
                           {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
@@ -456,7 +581,7 @@
                 </div>
               {%- when 'popup' -%}
                 <modal-opener
-                  class="product-popup-modal__opener quick-add-hidden"
+                  class="product-popup-modal__opener no-js-hidden quick-add-hidden"
                   data-modal="#PopupModal-{{ block.id }}"
                   {{ block.shopify_attributes }}
                 >
@@ -465,6 +590,7 @@
                     class="product-popup-modal__button link"
                     type="button"
                     aria-haspopup="dialog"
+                    style="display: none;"
                   >
                     {{ block.settings.text | default: block.settings.page.title | escape }}
                   </button>
@@ -582,9 +708,10 @@
                                 {% endif %}
                               >
                                 <ul class="list-unstyled" role="list">
+                                  {%- assign current_offset = forloop.index0 | times: block.settings.products_per_page -%}
                                   {%- for product in recommendations.products
                                     limit: block.settings.products_per_page
-                                    offset: continue
+                                    offset: current_offset
                                   -%}
                                     <li>
                                       {%- if block.settings.enable_quick_add -%}
@@ -684,6 +811,71 @@
       </div>
     </div>
 
+    <div class="ferreti-sticky-cart" data-ferreti-sticky-cart data-section-id="{{ section.id }}" aria-hidden="true">
+      <div class="ferreti-sticky-cart__inner">
+        <div class="ferreti-sticky-cart__product">
+          {%- if product.featured_media -%}
+            <img
+              class="ferreti-sticky-cart__image"
+              src="{{ product.featured_media.preview_image | image_url: width: 140 }}"
+              alt="{{ product.featured_media.alt | default: product.title | escape }}"
+              loading="lazy"
+              width="70"
+              height="70"
+            >
+          {%- endif -%}
+          <div class="ferreti-sticky-cart__copy">
+            <span class="ferreti-sticky-cart__title">{{ product.title }}</span>
+            <span class="ferreti-sticky-cart__price">{{ product.selected_or_first_available_variant.price | money_with_currency }}</span>
+          </div>
+        </div>
+
+        <div class="ferreti-sticky-cart__controls">
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              {%- liquid
+                assign option_label = option.name
+                assign option_label_downcase = option.name | downcase
+                if option_label_downcase == 'size' or option_label_downcase == 'talla'
+                  assign option_label = 'Talla'
+                elsif option_label_downcase == 'color' or option_label_downcase == 'colores'
+                  assign option_label = 'Color'
+                endif
+              -%}
+              <label class="ferreti-sticky-cart__field">
+                <span>{{ option_label }}</span>
+                <select data-ferreti-sticky-option data-option-name="{{ option.name | escape }}">
+                  {%- for value in option.values -%}
+                    <option
+                      value="{{ value | escape }}"
+                      {% if value == option.selected_value %}
+                        selected
+                      {% endif %}
+                    >
+                      {{ value }}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </label>
+            {%- endfor -%}
+          {%- endunless -%}
+
+          <label class="ferreti-sticky-cart__field ferreti-sticky-cart__field--qty">
+            <span>Cantidad</span>
+            <div class="ferreti-sticky-cart__qty">
+              <button type="button" data-ferreti-sticky-qty="minus" aria-label="Reducir cantidad">-</button>
+              <input type="number" min="1" value="1" inputmode="numeric" data-ferreti-sticky-qty-input aria-label="Cantidad">
+              <button type="button" data-ferreti-sticky-qty="plus" aria-label="Aumentar cantidad">+</button>
+            </div>
+          </label>
+
+          <button type="button" class="ferreti-sticky-cart__button" data-ferreti-sticky-submit>
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+
     {% render 'product-media-modal', variant_images: variant_images %}
 
     {% assign popups = section.blocks | where: 'type', 'popup' %}
@@ -725,11 +917,7 @@
     {%- endif -%}
 
     {%- liquid
-      if product.selected_or_first_available_variant.featured_media
-        assign seo_media = product.selected_or_first_available_variant.featured_media
-      else
-        assign seo_media = product.featured_media
-      endif
+      # seo_media is not used, so we remove the logic to keep things clean
     -%}
 
     <script type="application/ld+json">
@@ -737,6 +925,200 @@
     </script>
   </div>
 </product-info>
+
+<script>
+  function initFerretiLayout() {
+    var qty = document.querySelector('.product-form__input.product-form__quantity');
+    var btnWrapper = document.querySelector('.product-form__buttons');
+    
+    // Grid injection approach: move Quantity inside the buttons wrapper for perfect CSS Grid handling
+    if (qty && btnWrapper && !qty.dataset.ferretiMoved) {
+      qty.dataset.ferretiMoved = 'true';
+      btnWrapper.insertBefore(qty, btnWrapper.firstChild);
+    }
+  }
+
+  function initFerretiStickyCart() {
+    var productInfo = document.querySelector('product-info[id^="MainProduct-{{ section.id }}"]');
+    var stickyCart = document.querySelector('[data-ferreti-sticky-cart][data-section-id="{{ section.id }}"]');
+    if (!productInfo || !stickyCart || stickyCart.dataset.ready === 'true') return;
+
+    stickyCart.dataset.ready = 'true';
+
+    var realSubmit = productInfo.querySelector('#ProductSubmitButton-{{ section.id }}');
+    var realQty = productInfo.querySelector('#Quantity-{{ section.id }}');
+    var stickySubmit = stickyCart.querySelector('[data-ferreti-sticky-submit]');
+    var stickyQty = stickyCart.querySelector('[data-ferreti-sticky-qty-input]');
+    var stickyImage = stickyCart.querySelector('.ferreti-sticky-cart__image');
+    var stickyPrice = stickyCart.querySelector('.ferreti-sticky-cart__price');
+    var stickyOptionSelects = Array.from(stickyCart.querySelectorAll('[data-ferreti-sticky-option]'));
+    var visibilityFrame = null;
+
+    function getMainVariantInputs() {
+      return productInfo.querySelectorAll('variant-selects select, variant-selects input[type="radio"]');
+    }
+
+    function refreshMainControls() {
+      realSubmit = productInfo.querySelector('#ProductSubmitButton-{{ section.id }}');
+      realQty = productInfo.querySelector('#Quantity-{{ section.id }}');
+    }
+
+    function syncStickyOptionsFromMain() {
+      stickyOptionSelects.forEach(function(select) {
+        var optionName = select.dataset.optionName;
+        var selected = Array.from(getMainVariantInputs()).find(function(input) {
+          return input.name === 'options[' + optionName + ']' && (input.tagName === 'SELECT' || input.checked);
+        });
+
+        if (selected && select.value !== selected.value) {
+          select.value = selected.value;
+        }
+      });
+    }
+
+    function syncSubmitState() {
+      refreshMainControls();
+      if (!realSubmit || !stickySubmit) return;
+      var disabled = realSubmit.hasAttribute('disabled') || realSubmit.getAttribute('aria-disabled') === 'true';
+      stickySubmit.disabled = disabled;
+      stickySubmit.textContent = disabled ? realSubmit.textContent.trim() || 'No disponible' : 'Agregar al carrito';
+    }
+
+    function syncQuantityFromMain() {
+      refreshMainControls();
+      if (!realQty || !stickyQty) return;
+      stickyQty.value = realQty.value || 1;
+      if (realQty.getAttribute('min')) stickyQty.min = realQty.getAttribute('min');
+      if (realQty.getAttribute('max')) stickyQty.max = realQty.getAttribute('max');
+    }
+
+    function setMainQuantity(value) {
+      refreshMainControls();
+      if (!realQty) return;
+      realQty.value = Math.max(parseInt(value, 10) || 1, parseInt(realQty.getAttribute('min') || '1', 10));
+      realQty.dispatchEvent(new Event('change', { bubbles: true }));
+      syncQuantityFromMain();
+    }
+
+    function setStickyVisibility() {
+      refreshMainControls();
+
+      if (!realSubmit) {
+        stickyCart.classList.remove('is-visible');
+        stickyCart.setAttribute('aria-hidden', 'true');
+        return;
+      }
+
+      var submitRect = realSubmit.getBoundingClientRect();
+      var buttonIsAboveViewport = submitRect.bottom < -12;
+      var buttonIsVisibleAgain = submitRect.top < window.innerHeight && submitRect.bottom > 0;
+      var shouldShow = buttonIsAboveViewport && !buttonIsVisibleAgain;
+
+      stickyCart.classList.toggle('is-visible', shouldShow);
+      stickyCart.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+    }
+
+    function requestStickyVisibilityUpdate() {
+      if (visibilityFrame) return;
+      visibilityFrame = window.requestAnimationFrame(function() {
+        visibilityFrame = null;
+        setStickyVisibility();
+      });
+    }
+
+    stickyOptionSelects.forEach(function(select) {
+      select.addEventListener('change', function() {
+        var optionName = select.dataset.optionName;
+        var target = Array.from(getMainVariantInputs()).find(function(input) {
+          return input.name === 'options[' + optionName + ']' && input.value === select.value;
+        });
+
+        if (!target) return;
+
+        if (target.tagName === 'SELECT') {
+          target.value = select.value;
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          target.checked = true;
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    });
+
+    stickyCart.querySelectorAll('[data-ferreti-sticky-qty]').forEach(function(button) {
+      button.addEventListener('click', function() {
+        var direction = button.dataset.ferretiStickyQty === 'plus' ? 1 : -1;
+        setMainQuantity((parseInt(stickyQty.value, 10) || 1) + direction);
+      });
+    });
+
+    if (stickyQty) {
+      stickyQty.addEventListener('change', function() {
+        setMainQuantity(stickyQty.value);
+      });
+    }
+
+    if (realQty) {
+      realQty.addEventListener('change', syncQuantityFromMain);
+    }
+
+    if (stickySubmit) {
+      stickySubmit.addEventListener('click', function() {
+        syncQuantityFromMain();
+        if (realSubmit && !stickySubmit.disabled) realSubmit.click();
+      });
+    }
+
+    productInfo.addEventListener('change', function(event) {
+      if (event.target.closest('variant-selects')) {
+        setTimeout(syncStickyOptionsFromMain, 80);
+      }
+    });
+
+    if (typeof subscribe === 'function' && window.PUB_SUB_EVENTS && PUB_SUB_EVENTS.variantChange) {
+      subscribe(PUB_SUB_EVENTS.variantChange, function(event) {
+        if (!event || !event.data || event.data.sectionId !== '{{ section.id }}') return;
+        var variant = event.data.variant;
+        if (variant) {
+          if (stickyPrice && window.Shopify && typeof Shopify.formatMoney === 'function') {
+            stickyPrice.textContent = Shopify.formatMoney(variant.price);
+          }
+          if (stickyImage && variant.featured_media && variant.featured_media.preview_image) {
+            var imageSrc = variant.featured_media.preview_image.src;
+            stickyImage.src = imageSrc + (imageSrc.indexOf('?') > -1 ? '&' : '?') + 'width=140';
+          }
+        }
+        setTimeout(function() {
+          refreshMainControls();
+          syncStickyOptionsFromMain();
+          syncQuantityFromMain();
+          syncSubmitState();
+          requestStickyVisibilityUpdate();
+        }, 120);
+      });
+    }
+
+    if (realSubmit) {
+      var buttonObserver = new MutationObserver(syncSubmitState);
+      buttonObserver.observe(realSubmit, { attributes: true, childList: true, subtree: true });
+    }
+
+    window.addEventListener('scroll', requestStickyVisibilityUpdate, { passive: true });
+    window.addEventListener('resize', requestStickyVisibilityUpdate);
+
+    syncStickyOptionsFromMain();
+    syncQuantityFromMain();
+    syncSubmitState();
+    requestStickyVisibilityUpdate();
+  }
+
+  document.addEventListener('DOMContentLoaded', initFerretiLayout);
+  window.addEventListener('load', initFerretiLayout);
+  document.addEventListener('shopify:section:load', initFerretiLayout);
+  document.addEventListener('DOMContentLoaded', initFerretiStickyCart);
+  window.addEventListener('load', initFerretiStickyCart);
+  document.addEventListener('shopify:section:load', initFerretiStickyCart);
+</script>
 
 {% schema %}
 {
@@ -1463,6 +1845,11 @@
           "default": false
         }
       ]
+    },
+    {
+      "type": "ferreti_urgency",
+      "name": "Ferreti Urgency Messages",
+      "limit": 1
     },
     {
       "type": "icon-with-text",

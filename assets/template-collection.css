@@ -17,6 +17,50 @@
   width: 1.8rem;
 }
 
+.ferreti-infinite-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 8rem;
+  padding: 3rem 0 1.5rem;
+  color: rgb(var(--color-foreground));
+  text-align: center;
+}
+
+.ferreti-infinite-scroll__spinner {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0.2rem solid rgba(var(--color-foreground), 0.18);
+  border-top-color: #ff0000;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ferretiCollectionSpin 0.8s linear infinite;
+}
+
+.ferreti-infinite-scroll.is-loading .ferreti-infinite-scroll__spinner {
+  opacity: 1;
+}
+
+.ferreti-infinite-scroll__message {
+  margin: 0;
+  color: rgba(var(--color-foreground), 0.72);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ferreti-infinite-scroll[data-complete='true'] .ferreti-infinite-scroll__spinner {
+  display: none;
+}
+
+@keyframes ferretiCollectionSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media screen and (max-width: 749px) {
   .collection .loading-overlay {
     top: 0;

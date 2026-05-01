@@ -1,0 +1,463 @@
+{{ 'section-ferreti-home.css' | asset_url | stylesheet_tag }}
+{{ 'quick-add.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- assign collection = section.settings.collection -%}
+
+{%- style -%}
+  .section-{{ section.id }} {
+    --ferreti-showcase-overlay-opacity: {{ section.settings.title_overlay_opacity | divided_by: 100.0 }};
+    --ferreti-showcase-title-height: {{ section.settings.title_band_height }}px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .section-{{ section.id }} {
+      --ferreti-showcase-title-height: {{ section.settings.title_band_height_mobile }}px;
+    }
+  }
+
+  .section-{{ section.id }} .ferreti-showcase__title-band {
+    {%- if section.settings.title_background_image != blank -%}
+      background-image: url('{{ section.settings.title_background_image | image_url: width: 2400 }}');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+    {%- endif -%}
+  }
+{%- endstyle -%}
+
+<section class="ferreti-home-section ferreti-showcase color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}">
+  <div class="ferreti-showcase__title-band">
+    <h2 class="ferreti-showcase__title">{{ section.settings.title | escape }}</h2>
+  </div>
+
+  {%- if section.settings.enable_filters -%}
+    <div class="ferreti-showcase__filters" data-showcase-filters data-showcase-id="{{ section.id }}">
+      <button
+        type="button"
+        class="ferreti-showcase__filter-pill is-active"
+        data-filter="all"
+        data-filter-url="{% if collection != blank %}{{ collection.url }}{% elsif section.settings.button_link != blank %}{{ section.settings.button_link }}{% endif %}"
+      >
+        Todo
+      </button>
+      {%- if section.settings.filter_primary_label != blank -%}
+        <button
+          type="button"
+          class="ferreti-showcase__filter-pill"
+          data-filter="{{ section.settings.filter_primary_label | strip | downcase | escape }}"
+          data-filter-collection="{% if section.settings.filter_primary_collection != blank %}{{ section.settings.filter_primary_collection.handle | escape }}{% else %}{{ section.settings.filter_primary_label | handleize | escape }}{% endif %}"
+          data-filter-url="{% if section.settings.filter_primary_collection != blank %}{{ section.settings.filter_primary_collection.url }}{% else %}/collections/{{ section.settings.filter_primary_label | handleize }}{% endif %}"
+        >
+          {{ section.settings.filter_primary_label | escape }}
+        </button>
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'pill' and block.settings.label != blank -%}
+          <button
+            type="button"
+            class="ferreti-showcase__filter-pill"
+            data-filter="{{ block.settings.label | strip | downcase | escape }}"
+            data-filter-collection="{% if block.settings.collection != blank %}{{ block.settings.collection.handle | escape }}{% else %}{{ block.settings.label | handleize | escape }}{% endif %}"
+            data-filter-url="{% if block.settings.collection != blank %}{{ block.settings.collection.url }}{% else %}/collections/{{ block.settings.label | handleize }}{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {{ block.settings.label | escape }}
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <div class="ferreti-showcase__grid">
+    {%- assign rendered_product_ids = '' -%}
+    {%- if collection != blank and collection.products_count > 0 -%}
+      {%- for product in collection.products limit: section.settings.products_to_show -%}
+        {%- unless product.available -%}
+          {%- continue -%}
+        {%- endunless -%}
+        {%- assign product_id_token = '|' | append: product.id | append: '|' -%}
+        {%- assign rendered_product_ids = rendered_product_ids | append: product_id_token -%}
+        {%- capture searchable_text -%}
+          {{- product.title -}} {{- product.type -}} {{- product.vendor -}}
+          {%- for tag in product.tags -%} {{- tag -}} {%- endfor -%}
+        {%- endcapture -%}
+        {%- capture product_collections -%}
+          {%- for product_collection in product.collections -%}
+            {{ product_collection.handle }} 
+          {%- endfor -%}
+        {%- endcapture -%}
+        <div
+          class="ferreti-showcase__item"
+          data-showcase-item
+          data-product-id="{{ product.id }}"
+          data-search="{{ searchable_text | strip | downcase | escape }}"
+          data-collections="{{ product_collections | strip | escape }}"
+          data-filter-key="all"
+          data-filter-extra="false"
+        >
+          {%- assign card_instance_id = section.id | append: '-main-' | append: forloop.index -%}
+          {% render 'card-product',
+            card_product: product,
+            section_id: card_instance_id,
+            quick_add: true,
+            lazy_load: true
+          %}
+        </div>
+      {%- endfor -%}
+
+      {%- if section.settings.enable_filters -%}
+        {%- assign primary_filter_handle = section.settings.filter_primary_label | handleize -%}
+        {%- assign primary_filter_collection = section.settings.filter_primary_collection -%}
+        {%- if primary_filter_collection == blank and primary_filter_handle != blank -%}
+          {%- assign primary_filter_collection = collections[primary_filter_handle] -%}
+        {%- endif -%}
+        {%- if primary_filter_collection != blank -%}
+          {%- for product in primary_filter_collection.products limit: section.settings.products_to_show -%}
+            {%- unless product.available -%}
+              {%- continue -%}
+            {%- endunless -%}
+            {%- capture searchable_text -%}
+              {{- product.title -}} {{- product.type -}} {{- product.vendor -}}
+              {%- for tag in product.tags -%} {{- tag -}} {%- endfor -%}
+            {%- endcapture -%}
+            {%- capture product_collections -%}
+              {{ primary_filter_collection.handle }} 
+              {%- for product_collection in product.collections -%}
+                {{ product_collection.handle }} 
+              {%- endfor -%}
+            {%- endcapture -%}
+            <div
+              class="ferreti-showcase__item is-hidden"
+              data-showcase-item
+              data-product-id="{{ product.id }}"
+              data-search="{{ searchable_text | strip | downcase | escape }}"
+              data-collections="{{ product_collections | strip | escape }}"
+              data-filter-key="{{ primary_filter_collection.handle | escape }}"
+              data-filter-extra="true"
+            >
+              {%- assign card_instance_id = section.id | append: '-primary-' | append: forloop.index -%}
+              {% render 'card-product',
+                card_product: product,
+                section_id: card_instance_id,
+                quick_add: true,
+                lazy_load: true
+              %}
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- assign block_index = forloop.index -%}
+          {%- if block.type == 'pill' -%}
+            {%- assign block_filter_handle = block.settings.label | handleize -%}
+            {%- assign block_filter_collection = block.settings.collection -%}
+            {%- if block_filter_collection == blank and block_filter_handle != blank -%}
+              {%- assign block_filter_collection = collections[block_filter_handle] -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- if block.type == 'pill' and block_filter_collection != blank -%}
+            {%- for product in block_filter_collection.products limit: section.settings.products_to_show -%}
+              {%- unless product.available -%}
+                {%- continue -%}
+              {%- endunless -%}
+              {%- capture searchable_text -%}
+                {{- product.title -}} {{- product.type -}} {{- product.vendor -}}
+                {%- for tag in product.tags -%} {{- tag -}} {%- endfor -%}
+              {%- endcapture -%}
+              {%- capture product_collections -%}
+                {{ block_filter_collection.handle }} 
+                {%- for product_collection in product.collections -%}
+                  {{ product_collection.handle }} 
+                {%- endfor -%}
+              {%- endcapture -%}
+              <div
+                class="ferreti-showcase__item is-hidden"
+                data-showcase-item
+                data-product-id="{{ product.id }}"
+                data-search="{{ searchable_text | strip | downcase | escape }}"
+                data-collections="{{ product_collections | strip | escape }}"
+                data-filter-key="{{ block_filter_collection.handle | escape }}"
+                data-filter-extra="true"
+              >
+                {%- assign card_instance_id = section.id | append: '-block-' | append: block_index | append: '-' | append: forloop.index -%}
+                {% render 'card-product',
+                  card_product: product,
+                  section_id: card_instance_id,
+                  quick_add: true,
+                  lazy_load: true
+                %}
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- for i in (1..4) -%}
+        <div class="ferreti-showcase__item">
+          <article class="ferreti-product-card">
+            <div class="ferreti-product-card__media-wrap">
+              <span class="media">{{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}</span>
+            </div>
+            <div class="ferreti-product-card__body">
+              <p class="ferreti-product-card__title">Producto de Muestra</p>
+              <div class="ferreti-product-card__price">
+                <span>$89.00</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+
+  {%- assign showcase_button_label = section.settings.button_label | strip -%}
+  {%- assign showcase_button_label_normalized = showcase_button_label | downcase -%}
+  {%- if showcase_button_label == blank or showcase_button_label_normalized == 'ver todo' -%}
+    {%- assign showcase_button_label = 'Ver más' -%}
+  {%- endif -%}
+  {%- assign showcase_button_url = section.settings.button_link -%}
+  {%- if collection != blank -%}
+    {%- assign showcase_button_url = collection.url -%}
+  {%- endif -%}
+  {%- if showcase_button_label != blank -%}
+    <div class="ferreti-showcase__cta">
+      <a
+        {% if showcase_button_url != blank %}
+          href="{{ showcase_button_url }}"
+        {% else %}
+          role="link" aria-disabled="true"
+        {% endif %}
+        class="button"
+        data-showcase-cta
+        data-default-url="{{ showcase_button_url }}"
+      >
+        {{ showcase_button_label | escape }}
+      </a>
+    </div>
+  {%- endif -%}
+</section>
+
+{%- if section.settings.enable_filters -%}
+  <script>
+    (() => {
+      const root = document.querySelector('.section-{{ section.id }}');
+      if (!root) return;
+
+      const filterBar = root.querySelector('[data-showcase-filters]');
+      const pills = filterBar ? Array.from(filterBar.querySelectorAll('.ferreti-showcase__filter-pill')) : [];
+      const items = Array.from(root.querySelectorAll('[data-showcase-item]'));
+      const cta = root.querySelector('[data-showcase-cta]');
+      if (!filterBar || !pills.length || !items.length) return;
+
+      const normalize = (value) => (value || '').toString().toLowerCase().trim();
+      const setVisible = (item, isVisible) => {
+        item.classList.toggle('is-hidden', !isVisible);
+      };
+      const updateCta = (url) => {
+        if (!cta) return;
+        const nextUrl = url || cta.getAttribute('data-default-url') || '';
+
+        if (nextUrl) {
+          cta.setAttribute('href', nextUrl);
+          cta.removeAttribute('aria-disabled');
+          cta.removeAttribute('role');
+          return;
+        }
+
+        cta.removeAttribute('href');
+        cta.setAttribute('role', 'link');
+        cta.setAttribute('aria-disabled', 'true');
+      };
+
+      const applyFilter = (filterValue, collectionValue) => {
+        const activeFilter = normalize(filterValue);
+        const activeCollection = normalize(collectionValue);
+        const shownProductIds = new Set();
+
+        if (activeFilter === 'all') {
+          items.forEach((item) => setVisible(item, item.getAttribute('data-filter-extra') !== 'true'));
+          return;
+        }
+
+        let exactMatches = 0;
+        items.forEach((item) => {
+          const productId = item.getAttribute('data-product-id') || '';
+          const itemFilterKey = normalize(item.getAttribute('data-filter-key'));
+          const matchesExactCollection = activeCollection && itemFilterKey === activeCollection;
+
+          if (!matchesExactCollection) {
+            setVisible(item, false);
+            return;
+          }
+
+          if (productId && shownProductIds.has(productId)) {
+            setVisible(item, false);
+            return;
+          }
+
+          if (productId) shownProductIds.add(productId);
+          exactMatches += 1;
+          setVisible(item, true);
+        });
+
+        if (exactMatches > 0) return;
+
+        items.forEach((item) => {
+          const productId = item.getAttribute('data-product-id') || '';
+          const collections = normalize(item.getAttribute('data-collections')).split(/\s+/);
+          const haystack = normalize(item.getAttribute('data-search'));
+          const matchesCollection = activeCollection && collections.includes(activeCollection);
+          const matchesText = haystack.includes(activeFilter);
+          const matches = matchesCollection || matchesText;
+
+          if (!matches || (productId && shownProductIds.has(productId))) {
+            setVisible(item, false);
+            return;
+          }
+
+          if (productId) shownProductIds.add(productId);
+          setVisible(item, true);
+        });
+      };
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          pills.forEach((currentPill) => currentPill.classList.remove('is-active'));
+          pill.classList.add('is-active');
+          updateCta(pill.getAttribute('data-filter-url'));
+          applyFilter(pill.getAttribute('data-filter'), pill.getAttribute('data-filter-collection'));
+        });
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Ferreti Showcase",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-4"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Hombre"
+    },
+    {
+      "type": "image_picker",
+      "id": "title_background_image",
+      "label": "Imagen de fondo para la franja del titulo",
+      "info": "Sube la imagen que quieres mostrar detras del titulo de esta seccion."
+    },
+    {
+      "type": "range",
+      "id": "title_overlay_opacity",
+      "label": "Opacidad de la capa oscura",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 68
+    },
+    {
+      "type": "range",
+      "id": "title_band_height",
+      "label": "Alto de la franja del titulo",
+      "min": 70,
+      "max": 220,
+      "step": 2,
+      "unit": "px",
+      "default": 86
+    },
+    {
+      "type": "range",
+      "id": "title_band_height_mobile",
+      "label": "Alto de la franja del titulo en mobile",
+      "min": 70,
+      "max": 260,
+      "step": 2,
+      "unit": "px",
+      "default": 86
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filters",
+      "label": "Activar filtros arriba de productos",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "filter_primary_label",
+      "label": "Filtro principal (opcional)",
+      "default": "Gorras",
+      "info": "Ejemplo: Gorras. Si no seleccionas una coleccion abajo, intenta filtrar por el handle del texto y luego por titulo/tags."
+    },
+    {
+      "type": "collection",
+      "id": "filter_primary_collection",
+      "label": "Coleccion del filtro principal"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Ver más"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pill",
+      "name": "Filtro",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Texto del filtro",
+          "default": "Gorras"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Coleccion a filtrar"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ferreti Showcase"
+    }
+  ]
+}
+{% endschema %}

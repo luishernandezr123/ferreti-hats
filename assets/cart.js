@@ -93,7 +93,7 @@ class CartItems extends HTMLElement {
         .then((response) => response.text())
         .then((responseText) => {
           const html = new DOMParser().parseFromString(responseText, 'text/html');
-          const selectors = ['cart-drawer-items', '.cart-drawer__footer'];
+          const selectors = ['.free-shipping-goal', 'cart-drawer-items', '.cart-drawer__footer'];
           for (const selector of selectors) {
             const targetElement = document.querySelector(selector);
             const sourceElement = html.querySelector(selector);
@@ -101,6 +101,7 @@ class CartItems extends HTMLElement {
               targetElement.replaceWith(sourceElement);
             }
           }
+          document.querySelector('cart-drawer')?.setupRecommendations?.();
         })
         .catch((e) => {
           console.error(e);
@@ -191,6 +192,7 @@ class CartItems extends HTMLElement {
               section.selector
             );
           });
+          cartDrawerWrapper?.setupRecommendations?.();
           const updatedValue = parsedState.items[line - 1] ? parsedState.items[line - 1].quantity : undefined;
           let message = '';
           if (items.length === parsedState.items.length && updatedValue !== parseInt(quantityElement.value)) {

@@ -1,6 +1,7 @@
 {{ 'template-collection.css' | asset_url | stylesheet_tag }}
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ferreti-collection-infinite-scroll.js' | asset_url }}" defer="defer"></script>
 
 {% if section.settings.image_shape == 'blob' %}
   {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
@@ -38,6 +39,21 @@
 
 <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
   {%- paginate collection.products by section.settings.products_per_page -%}
+    {%- assign ferreti_collection_total_count = paginate.items -%}
+    {%- assign ferreti_collection_available_count = ferreti_collection_total_count -%}
+    {%- for filter in collection.filters -%}
+      {%- assign filter_label = filter.label | downcase -%}
+      {%- if filter_label contains 'disponibilidad' or filter_label contains 'availability' -%}
+        {%- for value in filter.values -%}
+          {%- assign value_label = value.label | downcase -%}
+          {%- if value_label contains 'existencia' or value_label contains 'in stock' -%}
+            {%- assign ferreti_collection_available_count = value.count -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+
     {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
     {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
       <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
@@ -76,19 +92,7 @@
           <div class="product-count-vertical light" role="status">
             <h2 class="product-count__text text-body">
               <span id="ProductCountDesktop">
-                {%- if collection.results_count -%}
-                  {{
-                    'templates.search.results_with_count'
-                    | t: terms: collection.terms, count: collection.results_count
-                  }}
-                {%- elsif collection.products_count == collection.all_products_count -%}
-                  {{ 'products.facets.product_count_simple' | t: count: collection.products_count }}
-                {%- else -%}
-                  {{
-                    'products.facets.product_count'
-                    | t: product_count: collection.products_count, count: collection.all_products_count
-                  }}
-                {%- endif -%}
+                {{ ferreti_collection_available_count }} productos
               </span>
             </h2>
             {%- render 'loading-spinner' -%}
@@ -154,12 +158,16 @@
             >
               {% assign skip_card_product_styles = false %}
               {%- for product in collection.products -%}
+                {%- unless product.available -%}
+                  {%- continue -%}
+                {%- endunless -%}
                 {% assign lazy_load = false %}
                 {%- if forloop.index > 2 -%}
                   {%- assign lazy_load = true -%}
                 {%- endif -%}
                 <li
                   class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                  data-product-id="{{ product.id }}"
                   {% if settings.animations_reveal_on_scroll %}
                     data-cascade
                     style="--animation-order: {{ forloop.index }};"
@@ -182,9 +190,33 @@
               {%- endfor -%}
             </ul>
 
-            {%- if paginate.pages > 1 -%}
-              {% render 'pagination', paginate: paginate, anchor: '' %}
-            {%- endif -%}
+            <div
+              class="ferreti-infinite-scroll"
+              data-ferreti-infinite-scroll
+              data-next-url="{% if paginate.next %}{{ paginate.next.url | escape }}{% endif %}"
+              data-section-id="{{ section.id }}"
+              data-total-count="{{ ferreti_collection_available_count }}"
+              data-current-page="{{ paginate.current_page }}"
+              data-total-pages="{{ paginate.pages }}"
+              {% unless paginate.next %}
+                data-complete="true"
+              {% endunless %}
+            >
+              <div class="ferreti-infinite-scroll__spinner" aria-hidden="true"></div>
+              <p class="ferreti-infinite-scroll__message" role="status">
+                {%- if paginate.next -%}
+                  Cargando mas productos...
+                {%- else -%}
+                  Ya viste todos los productos disponibles.
+                {%- endif -%}
+              </p>
+            </div>
+
+            <noscript>
+              {%- if paginate.pages > 1 -%}
+                {% render 'pagination', paginate: paginate, anchor: '' %}
+              {%- endif -%}
+            </noscript>
           </div>
         {%- endif -%}
       </div>

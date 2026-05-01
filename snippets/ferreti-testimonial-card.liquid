@@ -1,0 +1,38 @@
+<article class="ferreti-testimonial-card" {{ block.shopify_attributes }}>
+  {%- if block.settings.image != blank -%}
+    <div class="ferreti-testimonial-card__media">
+      {{
+        block.settings.image
+        | image_url: width: 700
+        | image_tag:
+          loading: 'lazy',
+          sizes: '(min-width: 990px) 24vw, (min-width: 750px) 42vw, 80vw',
+          widths: '280, 420, 560, 700',
+          alt: block.settings.author
+      }}
+    </div>
+  {%- endif -%}
+
+  <div class="ferreti-testimonial-card__body">
+    {%- if block.settings.rating > 0 -%}
+      <div class="ferreti-testimonial-card__stars" aria-label="{{ block.settings.rating }} de 5 estrellas">
+        {%- for i in (1..5) -%}
+          <span class="{% if i <= block.settings.rating %}is-active{% endif %}" aria-hidden="true">★</span>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if block.settings.quote != blank -%}
+      <p class="ferreti-testimonial-card__quote">{{ block.settings.quote | escape }}</p>
+    {%- endif -%}
+
+    <div class="ferreti-testimonial-card__meta">
+      {%- if block.settings.author != blank -%}
+        <strong class="ferreti-testimonial-card__author">{{ block.settings.author | escape }}</strong>
+      {%- endif -%}
+      {%- if block.settings.location != blank -%}
+        <span class="ferreti-testimonial-card__location">{{ block.settings.location | escape }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

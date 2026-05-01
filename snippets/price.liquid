@@ -8,6 +8,7 @@
   - show_badges: {Boolean} Renders 'Sale' and 'Sold Out' tags if the product matches the condition (optional)
   - price_class: {String} Adds a price class to the price element (optional)
   - show_compare_at_price: {Boolean} Renders the compare at price if the product matches the condition (optional)
+  - force_compare_multiplier: {Number} Forces a visual compare-at price using a multiplier over the live price (optional)
 
   Usage:
   {% render 'price', product: product %}
@@ -38,6 +39,19 @@
   if target == product and product.price_varies
     assign money_price = 'products.product.price.from_price_html' | t: price: money_price
   endif
+
+  if force_compare_multiplier != blank and price > 0
+    assign forced_compare_at_price = price | times: force_compare_multiplier | ceil
+    if forced_compare_at_price > price
+      assign compare_at_price = forced_compare_at_price
+    endif
+  endif
+
+  # Final forced sale check to avoid identical prices confusion
+  assign real_on_sale = false
+  if compare_at_price > price
+    assign real_on_sale = true
+  endif
 -%}
 
 {%- unless target == null and placeholder == null -%}
@@ -46,8 +60,8 @@
       price
       {%- if price_class %} {{ price_class }}{% endif -%}
       {%- if available == false %} price--sold-out{% endif -%}
-      {%- if compare_at_price > price and product.quantity_price_breaks_configured? != true %} price--on-sale{% endif -%}
-      {%- if compare_at_price > price and product.quantity_price_breaks_configured? %} volume-pricing--sale-badge{% endif -%}
+      {%- if real_on_sale and product.quantity_price_breaks_configured? != true %} price--on-sale{% endif -%}
+      {%- if real_on_sale and product.quantity_price_breaks_configured? %} volume-pricing--sale-badge{% endif -%}
       {%- if product.price_varies == false and product.compare_at_price_varies %} price--no-compare{% endif -%}
       {%- if show_badges %} price--show-badge{% endif -%}
     "

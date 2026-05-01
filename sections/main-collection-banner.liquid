@@ -1,48 +1,87 @@
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 {{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
+<style>
   @media screen and (max-width: 749px) {
     .collection-hero--with-image .collection-hero__inner {
       padding-bottom: calc({{ settings.media_shadow_vertical_offset | at_least: 0 }}px + 2rem);
     }
   }
-{%- endstyle -%}
+  .ferreti-collection-top-banner {
+    width: 100%;
+    display: block;
+    line-height: 0;
+    overflow: hidden;
+    position: relative;
+    background: #000;
+  }
+  .ferreti-collection-top-banner img {
+    width: 100%;
+    height: auto;
+    max-height: 250px;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.85;
+  }
+  .ferreti-collection-banner__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.5) 100%);
+    pointer-events: none;
+  }
+  .ferreti-collection-banner__title {
+    margin: 0;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-family: Orbitron, sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: clamp(3rem, 6vw, 6.2rem);
+    text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+    text-align: center;
+    padding: 0 2rem;
+  }
+  @media screen and (max-width: 749px) {
+    .ferreti-collection-top-banner img {
+      max-height: 120px;
+    }
+    .ferreti-collection-banner__title {
+      font-size: 2.8rem;
+      letter-spacing: 0.08em;
+    }
+  }
+</style>
 
-<div class="collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
-  <div class="collection-hero__inner page-width {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-    <div class="collection-hero__text-wrapper">
-      <h1 class="collection-hero__title">
-        <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
-        {{- collection.title | escape -}}
-      </h1>
-
-      {%- if section.settings.show_collection_description -%}
-        <div class="collection-hero__description rte">{{ collection.description }}</div>
-      {%- endif -%}
-    </div>
-
-    {%- if section.settings.show_collection_image and collection.image -%}
-      <div class="collection-hero__image-container media gradient">
-        <img
-          srcset="
-            {%- if collection.image.width >= 165 -%}{{ collection.image | image_url: width: 165 }} 165w,{%- endif -%}
-            {%- if collection.image.width >= 360 -%}{{ collection.image | image_url: width: 360 }} 360w,{%- endif -%}
-            {%- if collection.image.width >= 535 -%}{{ collection.image | image_url: width: 535 }} 535w,{%- endif -%}
-            {%- if collection.image.width >= 750 -%}{{ collection.image | image_url: width: 750 }} 750w,{%- endif -%}
-            {%- if collection.image.width >= 1070 -%}{{ collection.image | image_url: width: 1070 }} 1070w,{%- endif -%}
-            {%- if collection.image.width >= 1500 -%}{{ collection.image | image_url: width: 1500 }} 1500w,{%- endif -%}
-            {{ collection.image | image_url }} {{ collection.image.width }}w
-          "
-          src="{{ collection.image | image_url: width: 750 }}"
-          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
-          alt="{{ collection.image.alt | escape }}"
-          width="{{ collection.image.width }}"
-          height="{{ collection.image.height }}"
-        >
+<div class="collection-hero color-{{ section.settings.color_scheme }} gradient">
+  {%- if section.settings.show_collection_image and collection.image -%}
+    <div class="ferreti-collection-top-banner">
+      <img
+        srcset="
+          {%- if collection.image.width >= 375 -%}{{ collection.image | image_url: width: 375 }} 375w,{%- endif -%}
+          {%- if collection.image.width >= 750 -%}{{ collection.image | image_url: width: 750 }} 750w,{%- endif -%}
+          {%- if collection.image.width >= 1100 -%}{{ collection.image | image_url: width: 1100 }} 1100w,{%- endif -%}
+          {%- if collection.image.width >= 1500 -%}{{ collection.image | image_url: width: 1500 }} 1500w,{%- endif -%}
+          {%- if collection.image.width >= 2000 -%}{{ collection.image | image_url: width: 2000 }} 2000w,{%- endif -%}
+          {{ collection.image | image_url }} {{ collection.image.width }}w
+        "
+        src="{{ collection.image | image_url: width: 1500 }}"
+        sizes="100vw"
+        alt="{{ collection.image.alt | default: collection.title | escape }}"
+        width="{{ collection.image.width }}"
+        height="{{ collection.image.height }}"
+        fetchpriority="high"
+      >
+      <div class="ferreti-collection-banner__overlay">
+        <h1 class="ferreti-collection-banner__title">{{ collection.title | escape }}</h1>
       </div>
-    {%- endif -%}
-  </div>
+    </div>
+  {%- endif -%}
 </div>
 
 {% schema %}

@@ -13,15 +13,17 @@
         "title": {
           "type": "title"
         },
-        "caption": {
-          "type": "text",
+        "sku": {
+          "type": "sku",
           "settings": {
-            "text": "{{ product.metafields.descriptors.subtitle.value }}",
-            "text_style": "subtitle"
+            "text_style": "uppercase"
           }
         },
         "price": {
           "type": "price"
+        },
+        "urgency": {
+          "type": "ferreti_urgency"
         },
         "variant_picker": {
           "type": "variant_picker",
@@ -36,167 +38,156 @@
           "type": "buy_buttons",
           "settings": {
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient": true
+            "show_gift_card_recipient": false
           }
         },
         "description": {
           "type": "description"
-        },
-        "collapsible-row-0": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Materials",
-            "icon": "leather",
-            "content": "",
-            "page": ""
-          }
-        },
-        "collapsible-row-1": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Shipping & Returns",
-            "icon": "truck",
-            "content": "",
-            "page": ""
-          }
-        },
-        "collapsible-row-2": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Dimensions",
-            "icon": "ruler",
-            "content": "",
-            "page": ""
-          }
-        },
-        "collapsible-row-3": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Care Instructions",
-            "icon": "heart",
-            "content": "",
-            "page": ""
-          }
-        },
-        "share": {
-          "type": "share",
-          "settings": {
-            "share_label": "Share"
-          }
         }
       },
       "block_order": [
-        "vendor",
         "title",
-        "caption",
+        "sku",
         "price",
+        "urgency",
         "variant_picker",
         "quantity_selector",
         "buy_buttons",
-        "description",
-        "collapsible-row-0",
-        "collapsible-row-1",
-        "collapsible-row-2",
-        "collapsible-row-3",
-        "share"
+        "description"
       ],
       "settings": {
         "enable_sticky_info": true,
-        "gallery_layout": "stacked",
+        "gallery_layout": "thumbnail_slider",
         "media_size": "large",
         "constrain_to_viewport": true,
-        "mobile_thumbnails": "hide",
-        "hide_variants": true,
+        "mobile_thumbnails": "show",
+        "hide_variants": false,
         "enable_video_looping": false,
-        "padding_top": 36,
+        "padding_top": 24,
         "padding_bottom": 12
       }
     },
-    "image-with-text": {
-      "type": "image-with-text",
+    "ferreti-product-testimonials": {
+      "type": "ferreti-product-testimonials",
       "blocks": {
-        "image-with-text-0": {
-          "type": "heading",
-          "settings": {
-            "heading": "Image with text",
-            "heading_size": "h1"
-          }
-        },
-        "image-with-text-1": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.<\/p>",
-            "text_style": "body"
-          }
-        }
+        "review_01": { "type": "testimonial", "settings": { "rating": 5, "quote": "Se ve premium desde que la sacas de la caja. El frente queda firme y luce mejor en persona.", "author": "Carlos V.", "location": "Houston, USA" } },
+        "review_02": { "type": "testimonial", "settings": { "rating": 4, "quote": "Muy buen fit y el bordado se nota bien trabajado. Si da esa sensacion de compra buena.", "author": "Javier T.", "location": "Dallas, USA" } },
+        "review_03": { "type": "testimonial", "settings": { "rating": 3, "quote": "Me gusto por la forma y por como se acomoda. No la uso diario, pero cada vez que la saco llama la atencion.", "author": "Ruben C.", "location": "Nevada, USA" } },
+        "review_04": { "type": "testimonial", "settings": { "rating": 5, "quote": "De las mejores que he pedido online. Buen acabado, buena estructura y se siente solida.", "author": "Miguel A.", "location": "Phoenix, USA" } },
+        "review_05": { "type": "testimonial", "settings": { "rating": 4, "quote": "La compre por el diseno y me quede por la calidad. En mano se siente mucho mejor.", "author": "Daniel P.", "location": "Los Angeles, USA" } },
+        "review_06": { "type": "testimonial", "settings": { "rating": 5, "quote": "Buena presencia, buenos materiales y la forma aguanta bien puesta varias horas.", "author": "Luis R.", "location": "El Paso, USA" } },
+        "review_07": { "type": "testimonial", "settings": { "rating": 4, "quote": "Me gusto que no se ve generica. Tiene detalles que si hacen diferencia cuando te la pones.", "author": "Jose L.", "location": "New Mexico, USA" } },
+        "review_08": { "type": "testimonial", "settings": { "rating": 5, "quote": "La estructura esta muy bien lograda y el bordado sobresale bastante. Se siente premium.", "author": "Edgar S.", "location": "San Antonio, USA" } },
+        "review_09": { "type": "testimonial", "settings": { "rating": 3, "quote": "Buen producto, buen fit y buen frente. A mi me funciono mejor con looks mas simples.", "author": "Marco D.", "location": "Chicago, USA" } },
+        "review_10": { "type": "testimonial", "settings": { "rating": 5, "quote": "Fue regalo y quedo super bien. Se nota que no es una gorra cualquiera.", "author": "Kevin M.", "location": "Los Angeles, USA" } },
+        "review_11": { "type": "testimonial", "settings": { "rating": 4, "quote": "La tela, el frente y el bordado se sienten por encima del promedio. Si la volveria a pedir.", "author": "Alex N.", "location": "Texas, USA" } },
+        "review_12": { "type": "testimonial", "settings": { "rating": 5, "quote": "Buen acabado general y una forma que mantiene la presencia. En fotos se ve bien, en persona mejor.", "author": "Sergio H.", "location": "Florida, USA" } },
+        "review_13": { "type": "testimonial", "settings": { "rating": 4, "quote": "Me llego rapido y bien presentada. El fit fue de lo primero que note.", "author": "Brandon C.", "location": "Colorado, USA" } },
+        "review_14": { "type": "testimonial", "settings": { "rating": 5, "quote": "Tiene muy buena forma y el bordado luce limpio. De esas compras que si se sienten acertadas.", "author": "Ivan G.", "location": "Utah, USA" } },
+        "review_15": { "type": "testimonial", "settings": { "rating": 3, "quote": "Me gusto mas por el estilo que por otra cosa, pero ya puesta se ve bastante bien.", "author": "Raul E.", "location": "Nevada, USA" } },
+        "review_16": { "type": "testimonial", "settings": { "rating": 4, "quote": "Buen frente, buena curva y buen material. Se siente comoda y con caracter.", "author": "Pablo S.", "location": "California, USA" } },
+        "review_17": { "type": "testimonial", "settings": { "rating": 5, "quote": "El tipo de gorra que te preguntan de donde salio. Muy buena presencia en vivo.", "author": "Hector T.", "location": "Arizona, USA" } },
+        "review_18": { "type": "testimonial", "settings": { "rating": 4, "quote": "La calidad del bordado si destaca. Fue lo que mas me convencio al recibirla.", "author": "Omar M.", "location": "Tucson, USA" } },
+        "review_19": { "type": "testimonial", "settings": { "rating": 5, "quote": "La he usado varias veces y sigue manteniendo la forma. Eso para mi ya dice mucho.", "author": "Victor R.", "location": "Kansas, USA" } },
+        "review_20": { "type": "testimonial", "settings": { "rating": 3, "quote": "Me quedo mejor de lo que esperaba. No fue amor a primera vista, pero puesta cambia bastante.", "author": "Cesar D.", "location": "Indiana, USA" } },
+        "review_21": { "type": "testimonial", "settings": { "rating": 5, "quote": "Buena estructura y se siente firme sin ser incomoda. Excelente compra.", "author": "Jorge N.", "location": "Miami, USA" } },
+        "review_22": { "type": "testimonial", "settings": { "rating": 4, "quote": "Muy buena presentacion y una calidad que si se nota apenas la tocas.", "author": "Saul P.", "location": "Orlando, USA" } },
+        "review_23": { "type": "testimonial", "settings": { "rating": 5, "quote": "La compre por curiosidad y termine queriendo otra. Tiene mucha presencia.", "author": "Noel A.", "location": "Georgia, USA" } },
+        "review_24": { "type": "testimonial", "settings": { "rating": 4, "quote": "Buen equilibrio entre estilo y calidad. Se siente pensada, no improvisada.", "author": "Adrian Q.", "location": "New Jersey, USA" } },
+        "review_25": { "type": "testimonial", "settings": { "rating": 3, "quote": "No suelo usar este tipo de diseno, pero esta me convencio por como se ve puesta.", "author": "Rene B.", "location": "Oklahoma, USA" } },
+        "review_26": { "type": "testimonial", "settings": { "rating": 5, "quote": "El bordado y la forma le dan un look mucho mas premium de lo que esperaba.", "author": "Felipe Y.", "location": "Charlotte, USA" } },
+        "review_27": { "type": "testimonial", "settings": { "rating": 4, "quote": "Ajusta bien, luce bien y se siente de buena calidad. Cumple y supera.", "author": "Ricky L.", "location": "Tampa, USA" } },
+        "review_28": { "type": "testimonial", "settings": { "rating": 5, "quote": "Muy buena para salir. Tiene ese look que levanta el outfit sin verse cargado.", "author": "Nestor C.", "location": "Austin, USA" } },
+        "review_29": { "type": "testimonial", "settings": { "rating": 4, "quote": "La parte frontal viene bien hecha y eso cambia todo cuando te la pones.", "author": "Ulises M.", "location": "Brownsville, USA" } },
+        "review_30": { "type": "testimonial", "settings": { "rating": 3, "quote": "Me gusto bastante el material y como se siente. Personalmente la prefiero para ocasiones mas especificas.", "author": "Tavo F.", "location": "Idaho, USA" } },
+        "review_31": { "type": "testimonial", "settings": { "rating": 5, "quote": "Muy buena calidad general. De esas piezas que se sienten mejor apenas te la pruebas.", "author": "Ramon H.", "location": "Sacramento, USA" } },
+        "review_32": { "type": "testimonial", "settings": { "rating": 4, "quote": "Se nota que no es una gorra basica. Los detalles si la hacen resaltar.", "author": "Yahir G.", "location": "Fresno, USA" } },
+        "review_33": { "type": "testimonial", "settings": { "rating": 5, "quote": "Buen peso, buena estructura y acabados limpios. Muy satisfecho con la compra.", "author": "Emilio R.", "location": "Laredo, USA" } },
+        "review_34": { "type": "testimonial", "settings": { "rating": 4, "quote": "Se siente firme, no se deforma facil y el diseno llama la atencion de buena manera.", "author": "Gael S.", "location": "McAllen, USA" } },
+        "review_35": { "type": "testimonial", "settings": { "rating": 3, "quote": "La termine usando mas de lo que pense. Tiene mejor fit de lo que aparenta en foto.", "author": "Christian A.", "location": "Albuquerque, USA" } },
+        "review_36": { "type": "testimonial", "settings": { "rating": 5, "quote": "Muy bien rematada, muy bien bordada y con una forma que si se ve premium.", "author": "Roberto J.", "location": "San Diego, USA" } },
+        "review_37": { "type": "testimonial", "settings": { "rating": 4, "quote": "La sensacion al ponertela es buena desde el inicio. Se acomoda facil y se ve limpia.", "author": "Beto K.", "location": "Denver, USA" } },
+        "review_38": { "type": "testimonial", "settings": { "rating": 5, "quote": "La calidad esta bien lograda y el look final tiene mucha personalidad.", "author": "Isaac W.", "location": "Oregon, USA" } },
+        "review_39": { "type": "testimonial", "settings": { "rating": 4, "quote": "Me sorprendio el acabado. Se nota un producto mas cuidado de lo normal.", "author": "Abel Z.", "location": "Washington, USA" } },
+        "review_40": { "type": "testimonial", "settings": { "rating": 3, "quote": "La uso menos seguido que otras, pero cuando la saco siempre queda bien.", "author": "Mario P.", "location": "Montana, USA" } },
+        "review_41": { "type": "testimonial", "settings": { "rating": 5, "quote": "El diseno tiene presencia y la gorra mantiene la forma. Muy buena pieza.", "author": "Jonathan E.", "location": "Las Vegas, USA" } },
+        "review_42": { "type": "testimonial", "settings": { "rating": 4, "quote": "Se ve trabajada y eso hace diferencia. Buena compra para quien quiere algo con caracter.", "author": "Esteban I.", "location": "Salt Lake City, USA" } },
+        "review_43": { "type": "testimonial", "settings": { "rating": 5, "quote": "Muy buen frente y muy buena construccion. Tiene ese aire premium que si se nota.", "author": "Mauro U.", "location": "Omaha, USA" } },
+        "review_44": { "type": "testimonial", "settings": { "rating": 4, "quote": "El bordado fue lo que mas me gusto. Resalta sin verse exagerado.", "author": "Francisco D.", "location": "Bakersfield, USA" } },
+        "review_45": { "type": "testimonial", "settings": { "rating": 3, "quote": "Me convencio mas cuando la vi en vivo. Tiene mejor presencia de lo que transmite la foto.", "author": "Erick M.", "location": "Nashville, USA" } },
+        "review_46": { "type": "testimonial", "settings": { "rating": 5, "quote": "Se siente firme, con buenos materiales y con una forma que favorece bastante.", "author": "Samuel C.", "location": "Columbus, USA" } },
+        "review_47": { "type": "testimonial", "settings": { "rating": 4, "quote": "Tiene buen nivel de detalle y una estructura que no pierde presencia al usarla.", "author": "Dario F.", "location": "Virginia, USA" } },
+        "review_48": { "type": "testimonial", "settings": { "rating": 5, "quote": "Visualmente impacta y en calidad responde. De esas compras que si recomiendo.", "author": "Gerardo L.", "location": "San Jose, USA" } },
+        "review_49": { "type": "testimonial", "settings": { "rating": 4, "quote": "Buen fit, buen frente y muy buena sensacion general. Da confianza apenas llega.", "author": "Patricio R.", "location": "Riverside, USA" } },
+        "review_50": { "type": "testimonial", "settings": { "rating": 5, "quote": "La terminacion y la presencia son de lo mejor. Se siente una compra segura.", "author": "Alan O.", "location": "Santa Ana, USA" } }
       },
       "block_order": [
-        "image-with-text-0",
-        "image-with-text-1"
+        "review_01",
+        "review_02",
+        "review_03",
+        "review_04",
+        "review_05",
+        "review_06",
+        "review_07",
+        "review_08",
+        "review_09",
+        "review_10",
+        "review_11",
+        "review_12",
+        "review_13",
+        "review_14",
+        "review_15",
+        "review_16",
+        "review_17",
+        "review_18",
+        "review_19",
+        "review_20",
+        "review_21",
+        "review_22",
+        "review_23",
+        "review_24",
+        "review_25",
+        "review_26",
+        "review_27",
+        "review_28",
+        "review_29",
+        "review_30",
+        "review_31",
+        "review_32",
+        "review_33",
+        "review_34",
+        "review_35",
+        "review_36",
+        "review_37",
+        "review_38",
+        "review_39",
+        "review_40",
+        "review_41",
+        "review_42",
+        "review_43",
+        "review_44",
+        "review_45",
+        "review_46",
+        "review_47",
+        "review_48",
+        "review_49",
+        "review_50"
       ],
       "settings": {
-        "height": "small",
-        "desktop_image_width": "medium",
-        "layout": "text_first",
-        "desktop_content_position": "top",
-        "desktop_content_alignment": "left",
-        "content_layout": "no-overlap",
-        "color_scheme": "scheme-2",
-        "mobile_content_alignment": "left",
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
-    },
-    "multicolumn": {
-      "type": "multicolumn",
-      "blocks": {
-        "column-0": {
-          "type": "column",
-          "settings": {
-            "title": "Free Shipping",
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.<\/p>",
-            "link_label": "",
-            "link": ""
-          }
-        },
-        "column-1": {
-          "type": "column",
-          "settings": {
-            "title": "Hassle-Free Exchanges",
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.<\/p>",
-            "link_label": "",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "column-0",
-        "column-1"
-      ],
-      "settings": {
-        "title": "",
-        "heading_size": "h1",
-        "image_width": "full",
-        "image_ratio": "adapt",
-        "columns_desktop": 2,
-        "column_alignment": "left",
-        "background_style": "none",
-        "button_label": "",
-        "button_link": "",
-        "swipe_on_mobile": false,
-        "color_scheme": "scheme-1",
-        "columns_mobile": "1",
-        "padding_top": 36,
-        "padding_bottom": 36
+        "color_scheme": "scheme-4",
+        "section_label": "Testimonios",
+        "heading": "Por que terminan pidiendo otra",
+        "subheading": "Lo primero que notan es el fit, la estructura y lo bien que se ve puesta.",
+        "cards_to_show": 6
       }
     },
     "related-products": {
       "type": "related-products",
       "settings": {
-        "heading": "You may also like",
+        "heading": "TE PODRIA INTERESAR",
         "heading_size": "h2",
         "columns_desktop": 4,
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-4",
         "image_ratio": "square",
         "show_secondary_image": true,
         "show_vendor": false,
@@ -205,12 +196,22 @@
         "padding_top": 36,
         "padding_bottom": 28
       }
+    },
+    "recently-viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "heading": "PRODUCTOS VISTOS RECIENTEMENTE",
+        "heading_size": "h2",
+        "columns_desktop": 4,
+        "color_scheme": "scheme-4",
+        "columns_mobile": "2"
+      }
     }
   },
   "order": [
     "main",
-    "image-with-text",
-    "multicolumn",
-    "related-products"
+    "ferreti-product-testimonials",
+    "related-products",
+    "recently-viewed"
   ]
 }

@@ -94,8 +94,95 @@
             {%- render 'loading-spinner' -%}
           </button>
           {%- if show_dynamic_checkout -%}
-            {{ form | payment_button }}
+            <button type="button" class="ferreti-buy-now-btn" onclick="ferretiBuyNow(this)">COMPRAR AHORA</button>
+            <script>
+              function ferretiBuyNow(btn) {
+                btn.disabled = true;
+                btn.innerHTML = 'PROCESANDO...';
+                var form = btn.closest('form');
+                
+                // Dispara el evento del submit normal pero atrapado por AJAX
+                var submitBtn = form.querySelector('[name="add"]');
+                if (submitBtn) {
+                   submitBtn.click();
+                   // Wait for cart drawer or Shopify AJAX to confirm addition, then redirect
+                   setTimeout(function(){
+                      window.location.href = '/checkout';
+                   }, 800);
+                } else {
+                   var formData = new FormData(form);
+                   fetch(window.Shopify.routes.root + 'cart/add.js', {
+                     method: 'POST',
+                     body: formData
+                   })
+                   .then(response => {
+                     window.location.href = '/checkout';
+                   })
+                   .catch((error) => {
+                     console.error('Error:', error);
+                     btn.disabled = false;
+                     btn.innerHTML = 'COMPRAR AHORA';
+                   });
+                }
+              }
+            </script>
           {%- endif -%}
+        </div>
+        <div class="ferreti-payment-trust" aria-label="Beneficios y pagos seguros">
+          <div class="ferreti-payment-trust__benefits">
+            <div class="ferreti-payment-trust__benefit">
+              <span class="ferreti-payment-trust__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M5 15h25v18H5z" />
+                  <path d="M30 21h7l6 6v6H30z" />
+                  <path d="M11 33a4 4 0 1 0 8 0" />
+                  <path d="M33 33a4 4 0 1 0 8 0" />
+                </svg>
+              </span>
+              <span>Envio rapido</span>
+            </div>
+            <div class="ferreti-payment-trust__benefit">
+              <span class="ferreti-payment-trust__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M24 7v34" />
+                  <path d="M31 14h-9a6 6 0 0 0 0 12h4a6 6 0 0 1 0 12h-9" />
+                  <path d="M11 19a16 16 0 1 1 2 16" />
+                  <path d="M8 30l5 5 5-5" />
+                </svg>
+              </span>
+              <span>Garantia de dinero</span>
+            </div>
+            <div class="ferreti-payment-trust__benefit">
+              <span class="ferreti-payment-trust__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M8 18h32v20H8z" />
+                  <path d="M8 24h32" />
+                  <path d="M16 32h8" />
+                  <path d="M30 32h4" />
+                  <path d="M17 18v-4a7 7 0 0 1 14 0v4" />
+                </svg>
+              </span>
+              <span>Pago seguro</span>
+            </div>
+          </div>
+
+          <div class="ferreti-payment-trust__secure">
+            <span class="ferreti-payment-trust__line" aria-hidden="true"></span>
+            <span>Pagos <strong>seguros</strong> con</span>
+            <span class="ferreti-payment-trust__line" aria-hidden="true"></span>
+          </div>
+
+          <div class="ferreti-payment-trust__logos" aria-label="Metodos de pago aceptados">
+            <span class="ferreti-payment-trust__logo ferreti-payment-trust__logo--paypal">PayPal</span>
+            <span class="ferreti-payment-trust__logo ferreti-payment-trust__logo--visa">VISA</span>
+            <span class="ferreti-payment-trust__logo ferreti-payment-trust__logo--mastercard">
+              <span></span>
+              <span></span>
+              Mastercard
+            </span>
+            <span class="ferreti-payment-trust__logo ferreti-payment-trust__logo--discover">Discover</span>
+            <span class="ferreti-payment-trust__logo ferreti-payment-trust__logo--amex">AMEX</span>
+          </div>
         </div>
       {%- endform -%}
     </product-form>

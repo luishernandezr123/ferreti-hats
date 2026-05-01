@@ -1,0 +1,83 @@
+{%- liquid
+  assign recos_collection = settings.cart_drawer_collection
+  if recos_collection == blank
+    assign recos_collection = collections.all
+  endif
+  assign recos_rendered = 0
+-%}
+
+{%- if cart != empty and recos_collection != blank and recos_collection.products_count > 0 -%}
+  <div class="ferreti-cart-recos" data-cart-recos>
+    <h3 class="ferreti-cart-recos__heading">Te podria interesar</h3>
+    <div class="ferreti-cart-recos__viewport">
+      <button class="ferreti-cart-recos__arrow" type="button" data-cart-recos-prev aria-label="Producto anterior">
+        <span aria-hidden="true">&lsaquo;</span>
+      </button>
+
+      <div class="ferreti-cart-recos__track">
+        {%- for recommended_product in recos_collection.products limit: 12 -%}
+          {%- liquid
+            assign product_in_cart = false
+            for item in cart.items
+              if item.product_id == recommended_product.id
+                assign product_in_cart = true
+                break
+              endif
+            endfor
+          -%}
+          {%- if recommended_product.available and product_in_cart == false and recos_rendered < 5 -%}
+            <a
+              class="ferreti-cart-recos__slide{% if recos_rendered == 0 %} is-active{% endif %}"
+              href="{{ recommended_product.url }}"
+              data-cart-recos-slide
+            >
+              <span class="ferreti-cart-recos__media">
+                {%- if recommended_product.featured_image != blank -%}
+                  {{
+                    recommended_product.featured_image
+                    | image_url: width: 220
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '120, 160, 220',
+                      sizes: '84px',
+                      alt: recommended_product.featured_image.alt
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </span>
+              <span class="ferreti-cart-recos__meta">
+                <span class="ferreti-cart-recos__title">{{ recommended_product.title | escape }}</span>
+                <span class="ferreti-cart-recos__price">
+                  {%- if recommended_product.compare_at_price_min > recommended_product.price -%}
+                    <s>{{ recommended_product.compare_at_price_min | money }}</s>
+                  {%- endif -%}
+                  <strong>{{ recommended_product.price | money }}</strong>
+                </span>
+              </span>
+            </a>
+            {%- assign recos_rendered = recos_rendered | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <button class="ferreti-cart-recos__arrow" type="button" data-cart-recos-next aria-label="Siguiente producto">
+        <span aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+
+    {%- if recos_rendered > 1 -%}
+      <div class="ferreti-cart-recos__dots" aria-label="Productos recomendados">
+        {%- for dot_index in (1..recos_rendered) -%}
+          <button
+            class="ferreti-cart-recos__dot{% if forloop.first %} is-active{% endif %}"
+            type="button"
+            data-cart-recos-dot
+            data-index="{{ forloop.index0 }}"
+            aria-label="Ver recomendacion {{ forloop.index }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

@@ -1,0 +1,172 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'ferreti-related-products.css' | asset_url | stylesheet_tag }}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width ferreti-related-container" id="recently-viewed-section" style="display: none;">
+    <h2 class="related-products__heading inline-richtext {{ section.settings.heading_size }}" style="text-align: center; font-weight: 800; text-transform: uppercase; color: #fff !important; letter-spacing: 0.1em; margin-bottom: 3rem;">
+      {{ section.settings.heading }}
+    </h2>
+    <ul
+      id="recently-viewed-products"
+      class="grid product-grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down"
+      role="list"
+    >
+      <!-- Populated dynamically by JavaScript -->
+    </ul>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'ferreti_recently_viewed';
+  var MAX_PRODUCTS = 8;
+  var DISPLAY_COUNT = {{ section.settings.columns_desktop | default: 4 }};
+
+  // 1. Save current product to localStorage
+  {% if product %}
+    var currentProduct = {
+      id: {{ product.id }},
+      variant_id: {{ product.selected_or_first_available_variant.id | json }},
+      title: {{ product.title | json }},
+      url: {{ product.url | json }},
+      price: {{ product.price | money | json }},
+      compare_price: {% if product.compare_at_price > product.price %}{{ product.compare_at_price | money | json }}{% else %}null{% endif %},
+      image: {{ product.featured_image | image_url: width: 600 | json }},
+      vendor: {{ product.vendor | json }}
+    };
+
+    try {
+      var viewed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      // Remove if already exists (to move to front)
+      viewed = viewed.filter(function(p) { return p.id !== currentProduct.id; });
+      // Add to front
+      viewed.unshift(currentProduct);
+      // Limit stored items
+      if (viewed.length > MAX_PRODUCTS) viewed = viewed.slice(0, MAX_PRODUCTS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(viewed));
+    } catch(e) {
+      console.warn('Ferreti: Could not save recently viewed', e);
+    }
+  {% endif %}
+
+  // 2. Render recently viewed products (excluding current product)
+  function renderRecentlyViewed() {
+    try {
+      var viewed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      // Exclude current product
+      {% if product %}
+        viewed = viewed.filter(function(p) { return p.id !== {{ product.id }}; });
+      {% endif %}
+
+      if (viewed.length === 0) return; // Don't show section if no history
+
+      var container = document.getElementById('recently-viewed-products');
+      var section = document.getElementById('recently-viewed-section');
+      if (!container || !section) return;
+
+      var html = '';
+      var count = Math.min(viewed.length, DISPLAY_COUNT);
+
+      for (var i = 0; i < count; i++) {
+        var p = viewed[i];
+        var priceHtml = '';
+        if (p.compare_price) {
+          priceHtml = '<div class="ferreti-product-card__price"><s>' + p.compare_price + '</s><span>' + p.price + '</span></div>';
+        } else {
+          priceHtml = '<div class="ferreti-product-card__price"><span>' + p.price + '</span></div>';
+        }
+
+        html += '<li class="grid__item">' +
+          '<article class="ferreti-product-card">' +
+            '<div class="ferreti-product-card__media-wrap">' +
+              '<a href="' + p.url + '" class="ferreti-product-card__media-link">' +
+                '<span class="media">' +
+                  '<img src="' + p.image + '" alt="' + p.title + '" loading="lazy" class="ferreti-product-card__image">' +
+                '</span>' +
+              '</a>' +
+              '<div class="ferreti-product-card__atc-wrap" style="display: block; margin: 0; padding: 0; line-height: 0;">' +
+                 '<form method="post" action="/cart/add" class="form" style="margin: 0; padding: 0; line-height: 0;">' +
+                   '<input type="hidden" name="id" value="' + p.variant_id + '">' +
+                   '<button type="submit" class="ferreti-product-card__quick" style="margin: 0;">COMPRA RÁPIDA</button>' +
+                 '</form>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ferreti-product-card__body">' +
+              '<p class="ferreti-product-card__title">' + p.title + '</p>' +
+              priceHtml +
+            '</div>' +
+          '</article>' +
+        '</li>';
+      }
+
+      container.innerHTML = html;
+      section.style.display = 'block';
+    } catch(e) {
+      console.warn('Ferreti: Could not render recently viewed', e);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderRecentlyViewed);
+  } else {
+    renderRecentlyViewed();
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Recently Viewed",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "PRODUCTOS VISTOS RECIENTEMENTE",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        { "value": "h2", "label": "Medium" },
+        { "value": "h1", "label": "Large" }
+      ],
+      "default": "h1",
+      "label": "Heading Size"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "Columns Desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "Columns Mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ]
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Recently Viewed"
+    }
+  ]
+}
+{% endschema %}
